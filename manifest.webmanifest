@@ -4,6 +4,21 @@
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
+ "description": "Study, practise and sit mock exams for your eight courses.",
+ "shortcuts": [
+  {
+   "name": "Practise",
+   "url": "./index.html#practice"
+  },
+  {
+   "name": "Mock exam",
+   "url": "./index.html#mock"
+  },
+  {
+   "name": "Focus room",
+   "url": "./index.html#focus"
+  }
+ ],
  "background_color": "#d42a20",
  "theme_color": "#d42a20",
  "icons": [
