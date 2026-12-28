@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>First Class welcome</title>
-<meta name="claude:search" content="Welcome page for First Class, a free study app for university students. Each subject fills the screen with its own colour behind a large 3D picture. Visitors swipe through eight subjects, try a sample question, see what the app does and learn how to put it on a phone. Also called a landing page.">
+<meta name="claude:search" content="Welcome page for First Class, a free study app for university students. Glossy 3D beads swirl around the title, then build a book, a tick, a camera, a calendar, a phone and the word 1st as the visitor scrolls. It ends with a sample question to try and steps for putting the app on a phone. Also called a landing page.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A free study app for university students. Short lessons, practice questions, mock exams and a study plan. No sign-up.">
 <meta property="og:title" content="First Class, the free study app"><meta property="og:description" content="Short lessons, practice questions, mock exams and a study plan. No sign-up."><meta property="og:image" content="https://armohbonaventure-dotcom.github.io/first-class/icon-512.png">
@@ -10,96 +10,146 @@
 <style>
 html,body{background:#d42a20}
 @font-face{font-family:Onest;font-weight:400 900;font-display:swap;src:url(onest-latin.woff2) format('woff2')}
-:root{--c:#d42a20;--bg:#fff;--ink:#161618;--mute:#55555c;--soft:#f1f1f3;color-scheme:light}
+:root{--bg:#fff;--ink:#161618;--mute:#55555c;--soft:#f1f1f3;color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161618;--ink:#fff;--mute:#b6b6be;--soft:#252529;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#161618;--ink:#fff;--mute:#b6b6be;--soft:#252529;color-scheme:dark}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth}
+*{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:17px/1.5 Onest,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
-h1,h2,h3,p,ol{margin:0}h2{font-size:clamp(34px,5vw,52px);font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balance}h3{font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
-button{font:inherit;color:inherit;border:0;cursor:pointer}a{color:inherit}
+h1,h2,h3,p,ol{margin:0}h2{font-size:clamp(36px,5.4vw,68px);font-weight:800;letter-spacing:-.04em;line-height:1;text-wrap:balance}h3{font-size:22px;font-weight:800;letter-spacing:-.02em}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
 a:focus-visible,button:focus-visible{outline:3px solid #ffb400;outline-offset:3px}
-.cta{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 30px;border-radius:20px;background:#fff;color:#161618;font-weight:800;font-size:18px;text-decoration:none;transition:transform .15s}.cta:active{transform:scale(.97)}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:0 32px;border-radius:20px;background:#fff;color:#161618;font-weight:800;font-size:18px;text-decoration:none;transition:transform .15s}.cta:active{transform:scale(.97)}
 .w{max-width:1180px;margin:auto;padding-inline:clamp(18px,4vw,40px)}
-
-#hero{position:relative;height:100vh;height:100svh;min-height:600px;max-height:1000px;overflow:hidden;color:#fff;background:var(--c);touch-action:pan-y;-webkit-user-select:none;user-select:none}
-.s{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;visibility:hidden}.s.on,.s.in{visibility:visible}.s.in{z-index:2}
-.s::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(70% 50% at 50% 42%,#ffffff47,#fff0),linear-gradient(#0000 50%,#00000070)}
-.s>*{position:absolute}
-.s b{left:0;right:0;top:49%;text-align:center;white-space:nowrap;font-weight:900;letter-spacing:-.06em;line-height:1;font-size:min(25vw,40vh);margin-top:-.52em}
-.s img{left:50%;top:31%;width:min(76vw,43vh);height:min(76vw,43vh);margin:calc(min(76vw,43vh)/-2) 0 0 calc(min(76vw,43vh)/-2);object-fit:contain;pointer-events:none}
-.s i{font-style:normal;font-weight:800;font-size:clamp(24px,3.4vw,50px);line-height:1;white-space:nowrap}
-.s i:nth-of-type(1){left:9%;top:17%;transform:rotate(-10deg)}.s i:nth-of-type(2){right:9%;top:15%;transform:rotate(8deg)}.s i:nth-of-type(3){left:7%;top:33%;transform:rotate(7deg)}.s i:nth-of-type(4){right:7%;top:32%;transform:rotate(-8deg)}
-.s.in{animation:wipe .85s cubic-bezier(.65,0,.2,1)}.s.in b{animation:far .95s cubic-bezier(.2,.8,.3,1)}.s.in img{animation:near .95s cubic-bezier(.2,.8,.3,1)}
-@keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}@keyframes far{from{transform:translateX(40vw)}}@keyframes near{from{transform:translateX(22vw)}}
-.back .s.in{animation-name:wipeb}.back .s.in b{animation-name:farb}.back .s.in img{animation-name:nearb}
-@keyframes wipeb{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes farb{from{transform:translateX(-40vw)}}@keyframes nearb{from{transform:translateX(-22vw)}}
-#bar{position:absolute;z-index:4;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding-block:14px;font-weight:800;font-size:19px;letter-spacing:-.02em}
-#bar a{display:flex;align-items:center;min-height:44px;font-size:16px;letter-spacing:0}
-#say{position:absolute;z-index:4;left:0;right:0;bottom:0;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
-#say h1{font-size:clamp(29px,3.6vw,46px);font-weight:800;letter-spacing:-.035em;line-height:1.05;text-wrap:balance;max-width:15em}#say p{margin:8px 0 16px;font-weight:500}
-#tabs{display:flex;gap:4px;overflow-x:auto;margin:10px -18px 0;padding:4px 18px;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
-#tabs button{flex:none;min-height:44px;padding:0 14px;border-radius:14px;background:none;color:#fff;font-weight:600;font-size:15px}#tabs [aria-pressed=true]{background:#fff;color:#161618}
-@media(max-width:699px){#say .cta{width:100%}.s i:nth-of-type(2){top:13%}}
-@media(max-height:760px) and (max-width:699px){.s b{top:43%}.s img{top:26%;width:34vh;height:34vh;margin:-17vh 0 0 -17vh}#say h1{font-size:25px}#say p{margin:6px 0 12px;font-size:15px}.s i{font-size:20px}.s i:nth-of-type(3){top:28%}.s i:nth-of-type(4){top:27%}}
-@media(min-width:900px){#row{display:flex;align-items:flex-end;justify-content:space-between;gap:40px}#say p{margin-bottom:0}#tabs{margin-inline:0;padding-inline:0;margin-top:22px}}
-
-.band{padding-block:clamp(56px,8vw,104px)}#try{background:var(--bg)}#does{background:var(--c);color:#fff;transition:background-color .6s}#get{background:var(--bg)}
-#try .w,#get .w{display:grid;gap:28px}#try p.l,#get p.l{color:var(--mute);margin-top:12px;max-width:32em}
+#sky{position:fixed;top:0;left:0;right:0;height:100vh;background:#d42a20}#sky::after{content:"";position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(75% 48% at 50% 38%,#ffffff4d,#fff0),linear-gradient(#0000 45%,#0000008c)}
+#gl{position:fixed;top:0;left:0;width:100%;height:100vh;z-index:2;pointer-events:none;opacity:0;transition:opacity .9s}.gl #gl{opacity:1}
+#story{position:relative;color:#fff}
+#hero,.ch{position:relative;height:100vh;min-height:560px}#hero{height:100svh}.ch{height:170vh}.pin{position:-webkit-sticky;position:sticky;top:0;height:100vh;height:100svh;min-height:560px;z-index:3}#end{height:150vh}
+#hero h1{position:absolute;z-index:1;left:0;right:0;top:11%;text-align:center;font-weight:900;letter-spacing:-.065em;line-height:.8;font-size:min(33vw,22vh)}#hero h1 span{display:block}
+.t{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:0 clamp(18px,4vw,40px) max(26px,env(safe-area-inset-bottom,0px))}
+.t p{margin:12px 0 0;font-size:18px;font-weight:500;max-width:27em}#hero .t p{margin:0 0 18px;font-size:clamp(22px,2.4vw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.15;max-width:none}#hero .t small{display:block;margin-top:12px;font-size:15px;font-weight:500;text-align:center}.t .cta{width:100%}
+.ch .t{padding-bottom:max(56px,env(safe-area-inset-bottom,0px))}
+.fb{position:absolute;left:50%;top:20%;width:260px;height:260px;margin-left:-130px;object-fit:contain}.gl .fb{display:none}
+#hero .fb{top:26%}
+@media(min-width:900px){#hero h1{font-size:min(17.5vw,42vh);top:24%;white-space:nowrap}#hero h1 span{display:inline}#hero .t{max-width:1180px;margin:auto;display:grid;grid-template-columns:1fr auto;column-gap:40px;align-items:center;padding-bottom:44px}#hero .t p{margin:0;max-width:15em}#hero .t small{grid-column:2;margin-top:8px}.t .cta{width:auto}
+.ch .t{bottom:auto;top:50%;transform:translateY(-50%);padding-bottom:0;padding-left:max(40px,calc(50vw - 550px));max-width:calc(50vw + 40px);right:auto}.ch .t p{font-size:20px}.fb{left:75%}#hero .fb{left:50%}}
+main{position:relative;z-index:4}.band{padding-block:clamp(56px,8vw,104px);background:var(--bg)}
+#try .w,#get .w{display:grid;gap:28px}#try h2,#get h2,footer h2{font-size:clamp(34px,5vw,52px)}#try p.l,#get p.l{color:var(--mute);margin-top:12px;max-width:32em}#get{padding-top:0}
 #q{background:var(--qc,#d42a20);color:#fff;border-radius:32px;padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;min-height:400px;transition:background-color .4s}
 #q small{font-size:15px;font-weight:600}#qt{font-size:clamp(25px,3vw,34px);font-weight:800;letter-spacing:-.025em;line-height:1.15;margin:8px 0 22px;text-wrap:balance}
 #qa{display:grid;gap:10px;margin-top:auto}#qa button{min-height:54px;border-radius:18px;background:#ffffff2e;font-weight:700;padding:8px 18px;text-align:left}#qa .ok{background:#fff;color:#161618}#qa .no{text-decoration:line-through;opacity:.75}#qa button:disabled{cursor:default}
 #qe{min-height:3.2em;margin:16px 0 8px;font-weight:500}#qn{align-self:flex-start;min-height:48px;padding:0 20px;border-radius:16px;background:#161618;color:#fff;font-weight:700}
-#does ul{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:0 48px}#does li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:center;padding:14px 0}#does img{width:96px;height:96px}#does li p{margin-top:4px}
-ol{padding:0;list-style:none;display:grid;gap:12px}.how{background:var(--soft);border-radius:28px;padding:26px}.how ol{margin-top:14px;padding-left:1.3em;list-style:decimal}.how li{padding-left:4px}
+.how{background:var(--soft);border-radius:28px;padding:26px}.how ol{margin-top:14px;padding-left:1.3em;display:grid;gap:12px}.how li{padding-left:4px}
 #two{display:grid;gap:14px}footer{background:#161618;color:#fff;padding-block:44px max(44px,env(safe-area-inset-bottom,0px))}footer .w{display:grid;gap:22px;justify-items:start}footer p{color:#c9c9d0;max-width:44em}
-@media(min-width:760px){#two{grid-template-columns:1fr 1fr}#does ul{grid-template-columns:1fr 1fr}}
+@media(min-width:760px){#two{grid-template-columns:1fr 1fr}}
 @media(min-width:900px){#try .w{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header id="hero" aria-label="Subjects in First Class">
-<div class="s on" style="background:#d42a20"><b>Algebra</b><img src="pic/alg.webp" alt="" width="360" height="360"><i>x² + 1</i><i>√−4</i><i>|z|</i><i>i² = −1</i></div>
-<div id="bar" class="w"><span>First Class</span><a href="#get">Put it on your phone</a></div>
-<div id="say"><div class="w"><div id="row"><div><h1>Get ready for your exams, one short lesson at a time.</h1><p>Free, with no sign-up. For iPhone, Android and laptops.</p></div><a class="cta" href="index.html">Open First Class</a></div><div id="tabs" role="group" aria-label="Choose a subject"></div></div></div>
-</header>
+<div id="sky"></div><canvas id="gl" aria-hidden="true"></canvas>
+<div id="story">
+<header id="hero" data-c="#d42a20"><h1><span>First</span> <span>Class</span></h1><img class="fb" src="pic/alg.webp" alt="" width="360" height="360">
+<div class="t"><p>There is a lot to learn. Take it one piece at a time.</p><a class="cta" href="index.html">Open the app</a><small>Free. No sign-up.</small></div></header>
+<section class="ch" data-c="#c4186b"><div class="pin"><img class="fb" src="pic/org.webp" alt="" loading="lazy" width="360" height="360"><div class="t"><h2>Learn it in short lessons.</h2><p>One topic at a time, with worked examples. Add your slides or course outline to study your own course.</p></div></div></section>
+<section class="ch" data-c="#5f2bc9"><div class="pin"><img class="fb" src="pic/td.webp" alt="" loading="lazy" width="360" height="360"><div class="t"><h2>Practise until you can do it.</h2><p>Answer questions and sit mock exams. The ones you miss come back until you know them.</p></div></div></section>
+<section class="ch" data-c="#1a3fd6"><div class="pin"><img class="fb" src="pic/ele.webp" alt="" loading="lazy" width="360" height="360"><div class="t"><h2>Stuck? Take a photo.</h2><p>Photograph a past question and the AI works through it step by step. It has a daily limit and can make mistakes.</p></div></div></section>
+<section class="ch" data-c="#00737d"><div class="pin"><img class="fb" src="pic/ino.webp" alt="" loading="lazy" width="360" height="360"><div class="t"><h2>Know what to study today.</h2><p>Your plan is ready when you open the app. Turn on a daily reminder if you want one.</p></div></div></section>
+<section class="ch" data-c="#0b7a3e"><div class="pin"><img class="fb" src="pic/par.webp" alt="" loading="lazy" width="360" height="360"><div class="t"><h2>Keep going without internet.</h2><p>Open it once online. After that, lessons and practice work with no connection.</p></div></div></section>
+<section class="ch" data-c="#d42a20" id="end"><div class="pin"><img class="fb" src="pic/ai.webp" alt="" loading="lazy" width="360" height="360"><div class="t"><h2>Aim for First Class.</h2><p>It is free, and you can start with one lesson now.</p><p><a class="cta" href="index.html">Open the app</a></p></div></div></section>
+</div>
 <main>
-<section class="band" id="try"><div class="w"><div><h2>Try a question now</h2><p class="l">This is how practice feels in the app: you answer, you see why, you move on. Questions you miss come back later.</p></div>
+<section class="band" id="try"><div class="w"><div><h2>Try a question now</h2><p class="l">This is how practice feels in the app: you answer, you see why, you move on.</p></div>
 <div id="q"><small id="qs">Algebra</small><p id="qt">z = 3 + 4i. What is |z|?</p><div id="qa"></div><p id="qe" aria-live="polite"></p><button id="qn">Another question</button></div></div></section>
-<section class="band" id="does"><div class="w"><h2>What you can do in it</h2><ul>
-<li><img src="pic/alg.webp" alt="" loading="lazy" width="96" height="96"><div><h3>Learn in short lessons</h3><p>One topic at a time, with worked examples.</p></div></li>
-<li><img src="pic/org.webp" alt="" loading="lazy" width="96" height="96"><div><h3>Practise and sit mock exams</h3><p>Answer questions, then see which topics need work.</p></div></li>
-<li><img src="pic/ai.webp" alt="" loading="lazy" width="96" height="96"><div><h3>Photograph a past question</h3><p>The AI works through it step by step. It has a daily limit and can make mistakes.</p></div></li>
-<li><img src="pic/td.webp" alt="" loading="lazy" width="96" height="96"><div><h3>Bring your own course</h3><p>Type your course, or add your slides or course outline.</p></div></li>
-<li><img src="pic/ino.webp" alt="" loading="lazy" width="96" height="96"><div><h3>Follow a study plan</h3><p>See what to study today, and get a daily reminder if you want one.</p></div></li>
-<li><img src="pic/par.webp" alt="" loading="lazy" width="96" height="96"><div><h3>Study without internet</h3><p>Open it once online. After that, lessons and practice work offline.</p></div></li>
-</ul></div></section>
 <section class="band" id="get"><div class="w"><div><h2>Put it on your phone</h2><p class="l">There is nothing to buy and no app store. It takes under a minute.</p></div><div id="two">
 <div class="how"><h3>iPhone</h3><ol><li>Open First Class in Safari.</li><li>Tap the Share button.</li><li>Tap Add to Home Screen, then Add.</li></ol></div>
 <div class="how"><h3>Android</h3><ol><li>Open First Class in Chrome.</li><li>Tap Install when it appears, or open the menu at the top right.</li><li>Tap Add to Home screen or Install app.</li></ol></div></div></div></section>
+<footer><div class="w"><h2>Your next exam has a date. Start today.</h2><a class="cta" href="index.html">Open the app</a><p>First Class is a free study app made by a student. It is not an official university site.</p></div></footer>
 </main>
-<footer><div class="w"><h2>Your next exam has a date. Start today.</h2><a class="cta" href="index.html">Open First Class</a><p>First Class is a free study app made by a student. It is not an official university site.</p></div></footer>
 <script>
 {
-const $=i=>document.getElementById(i),H=$('hero'),
-S=[['alg','Algebra','#d42a20'],['ele','Electricity','#1a3fd6','V = IR','12 Ω','⎓','50 Hz'],['org','Organic','#0b7a3e','−OH','C₆H₆','Br⁻','C=C'],['ino','Inorganic','#5f2bc9','Na⁺','3d⁵','E = hν','Fe²⁺'],['par','Practical','#00737d','pH 7','25 cm³','n = cV','±0.05'],['ai','AI 150','#17406e','0 1 1','A*','if → then','ŷ'],['com','Com Skills','#c4186b','“ ”',';','Aa','?'],['td','Drawing','#b34700','⌀ 40','R 12','1 : 2','90°']],
-Q=[['z = 3 + 4i. What is |z|?','5','7','25','√(3² + 4²) = √25 = 5.'],['12 V is put across a 4 Ω resistor. What current flows?','3 A','48 A','0.33 A','I = V ÷ R = 12 ÷ 4 = 3 A.'],['Which family of compounds has an −OH group on a carbon chain?','Alcohols','Alkenes','Ketones','Alkenes have C=C and ketones have C=O.'],['Going left to right across a period, what happens to the size of the atoms?','They get smaller','They get bigger','They stay the same','More protons pull the same shell in closer.'],['How many moles are in 250 cm³ of a 0.1 mol/dm³ solution?','0.025 mol','0.25 mol','2.5 mol','250 cm³ is 0.25 dm³, and 0.1 × 0.25 = 0.025.'],['How many numbers store one pixel of an ordinary colour picture?','3','1','10','One each for red, green and blue.'],['The list of items ___ on the desk.','is','are','were','The subject is “list”, which is one thing.'],['What does a thin chain line, long dash then short dash, show?','A centre line','A hidden edge','A visible edge','Hidden edges use short dashes. Visible edges are thick and unbroken.']],
-save=navigator.connection&&navigator.connection.saveData,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-let cur=0,busy=0,auto=S.length,q=0,E=[H.querySelector('.s')];
-S.slice(1).forEach(([k,n,c,...g])=>{const d=document.createElement('div');d.className='s';d.style.background=c;d.innerHTML=`<b>${n}</b><img alt="" width="360" height="360" data-s="pic/${k}.webp">`+g.map(x=>`<i>${x}</i>`).join('');H.insertBefore(d,$('bar'));E.push(d)});
-$('tabs').innerHTML=S.map((s,i)=>`<button id="t-${s[0]}" aria-pressed="${!i}">${s[1]}</button>`).join('');
-const T=[...$('tabs').children],img=i=>{const m=E[i].querySelector('img');if(m.dataset.s){m.src=m.dataset.s;delete m.dataset.s}return m},
-fit=()=>E.forEach(e=>{const b=e.querySelector('b');b.style.fontSize='100px';const r=document.createRange();r.selectNodeContents(b);b.style.fontSize=Math.min(innerWidth*.93/r.getBoundingClientRect().width*100,H.clientHeight*.3)+'px'}),
-go=(n,back)=>{n=(n+S.length)%S.length;if(busy||n===cur)return;busy=1;img(n);H.classList.toggle('back',!!back);const a=E[cur],b=E[n];b.classList.add('in');T[cur].setAttribute('aria-pressed',false);T[n].setAttribute('aria-pressed',true);const r=$('tabs');r.scrollTo({left:T[n].offsetLeft-r.clientWidth/2+T[n].offsetWidth/2,behavior:calm?'auto':'smooth'});document.documentElement.style.setProperty('--c',S[n][2]);document.querySelector('[name=theme-color]').content=S[n][2];cur=n;
-setTimeout(()=>{a.classList.remove('on');b.classList.add('on');b.classList.remove('in');busy=0;if(!save)img((n+1)%S.length)},calm?0:980)},
-stop=()=>auto=0;
-T.forEach((t,i)=>t.onclick=()=>{stop();go(i,i<cur)});
-let x=0,y=0;H.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
-H.addEventListener('touchend',e=>{if(e.target.closest('#tabs'))return stop();const c=e.changedTouches[0],dx=c.clientX-x;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(c.clientY-y)){stop();go(cur+(dx<0?1:-1),dx>0)}},{passive:true});
-H.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){stop();go(cur+d,d<0)}});
-// one quiet trip through the subjects, then it rests. It waits for each picture, so slow internet never shows an empty one
-if(!save&&!calm)addEventListener('load',()=>{img(1);const t=setInterval(()=>{if(auto<1)return clearInterval(t);const n=(cur+1)%S.length,m=img(n);if(document.hidden||scrollY>innerHeight*.5||!m.complete||!m.naturalWidth)return;auto--;go(n)},3600)});
-const ask=()=>{const s=S[q],[t,a,b,c,w]=Q[q],o=[a,b,c],k=(q*2+1)%3;o.splice(0,1);o.splice(k,0,a);$('q').style.setProperty('--qc',s[2]);$('qs').textContent=s[1];$('qt').textContent=t;$('qe').textContent='';$('qa').innerHTML=o.map((x,i)=>`<button id="a${i}">${x}</button>`).join('');
+const $=i=>document.getElementById(i),S=[['Algebra','#d42a20'],['Applied Electricity','#1a3fd6'],['Organic Chemistry','#0b7a3e'],['Inorganic Chemistry','#5f2bc9'],['Practical Chemistry','#00737d'],['AI 150','#17406e'],['Com Skills','#c4186b'],['Technical Drawing','#b34700']],
+Q=[['z = 3 + 4i. What is |z|?','5','7','25','√(3² + 4²) = √25 = 5.'],['12 V is put across a 4 Ω resistor. What current flows?','3 A','48 A','0.33 A','I = V ÷ R = 12 ÷ 4 = 3 A.'],['Which family of compounds has an −OH group on a carbon chain?','Alcohols','Alkenes','Ketones','Alkenes have C=C and ketones have C=O.'],['Going left to right across a period, what happens to the size of the atoms?','They get smaller','They get bigger','They stay the same','More protons pull the same shell in closer.'],['How many moles are in 250 cm³ of a 0.1 mol/dm³ solution?','0.025 mol','0.25 mol','2.5 mol','250 cm³ is 0.25 dm³, and 0.1 × 0.25 = 0.025.'],['How many numbers store one pixel of an ordinary colour picture?','3','1','10','One each for red, green and blue.'],['The list of items ___ on the desk.','is','are','were','The subject is “list”, which is one thing.'],['What does a thin chain line, long dash then short dash, show?','A centre line','A hidden edge','A visible edge','Hidden edges use short dashes. Visible edges are thick and unbroken.']];
+let q=0;const ask=()=>{const s=S[q],[t,a,b,c,w]=Q[q],o=[b,c];o.splice((q*2+1)%3,0,a);$('q').style.setProperty('--qc',s[1]);$('qs').textContent=s[0];$('qt').textContent=t;$('qe').textContent='';$('qa').innerHTML=o.map((x,i)=>`<button id="a${i}">${x}</button>`).join('');
 [...$('qa').children].forEach(e=>e.onclick=()=>{[...$('qa').children].forEach(z=>{z.disabled=true;if(z.textContent===a)z.className='ok'});const r=e.textContent===a;if(!r)e.className='no';$('qe').textContent=(r?'Correct. ':'Not this time. ')+w})};
 $('qn').onclick=()=>{q=(q+1)%Q.length;ask()};ask();
-fit();if(document.fonts)document.fonts.ready.then(fit);addEventListener('resize',fit);
+
+// where the visitor is in the story: 0 is the title, 1 the book, and so on
+const P=[$('hero'),...document.querySelectorAll('.ch')],hex=c=>[1,3,5].map(i=>parseInt(c.substr(i,2),16)),COL=P.map(e=>hex(e.dataset.c)),ease=t=>t*t*(3-2*t),cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+let top=[];const lay=()=>top=P.map(e=>e.offsetTop+$('story').offsetTop);
+// each picture is held while its words stay still, then changes as the next words arrive
+const where=()=>{const y=scrollY,h=innerHeight;let i=0;while(i<P.length-1&&y>=top[i+1])i++;return i===P.length-1?i:i+cl((y-top[i+1]+h)/h)};
+// colours travel around the colour wheel, so they stay bright on the way
+const HSL=COL.map(([r,g,b])=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),d=M-m,l=(M+m)/2,h=M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[h*60,d/(1-Math.abs(2*l-1))*100,l*100]});
+const TX=P.map(e=>e.querySelector('.t'));
+const paint=p=>{const i=Math.min(P.length-1,Math.floor(p)),a=HSL[i],b=HSL[Math.min(P.length-1,i+1)],t=ease(p-i),dh=(a[0]-b[0]+360)%360;$('sky').style.backgroundColor=`hsl(${((a[0]-(dh>300?dh-360:dh)*t)%360+360)%360},${a[1]+(b[1]-a[1])*t}%,${a[2]+(b[2]-a[2])*t}%)`;TX.forEach((e,n)=>{const d=p-n;e.style.opacity=cl(d>0?1-d*2.2:1.9+d*2.2)})};
+lay();addEventListener('resize',lay);addEventListener('load',lay);addEventListener('scroll',()=>paint(where()),{passive:true});paint(where());
+
+const start=()=>{
+const T3=THREE,V=(x,y,z)=>new T3.Vector3(x,y,z),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=new T3.WebGLRenderer({canvas:$('gl'),alpha:true,antialias:true});R.outputEncoding=T3.sRGBEncoding;
+const sc=new T3.Scene(),cam=new T3.PerspectiveCamera(30,1,.1,60);cam.position.z=12;
+// the shine is painted once on a small picture, so old phones do no lighting work
+const cap=(a,b,c,d)=>{const e=document.createElement('canvas');e.width=e.height=256;const x=e.getContext('2d');let g=x.createLinearGradient(60,0,190,256);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,c);x.fillStyle=g;x.fillRect(0,0,256,256);g=x.createRadialGradient(118,112,60,128,128,128);g.addColorStop(0,'#0000');g.addColorStop(.86,d);g.addColorStop(1,'#ffffff55');x.fillStyle=g;x.fillRect(0,0,256,256);g=x.createRadialGradient(88,70,2,88,70,40);g.addColorStop(0,'#fff');g.addColorStop(.35,'#ffffffd0');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,256,256);const t=new T3.CanvasTexture(e);t.encoding=T3.sRGBEncoding;return t};
+const M1=cap('#ffffff','#e6e6ec','#9a9aac','#00000038'),M2=cap('#ffffff','#a9aebb','#f4f4f8','#00000070');
+const mat=(c,o={})=>{const m=new T3.MeshMatcapMaterial({color:new T3.Color(c).convertSRGBToLinear(),matcap:o.metalness?M2:M1});for(const k of['side','transparent','opacity','depthWrite'])if(k in o)m[k]=o[k];return m};
+const W=mat('#ffffff'),GO=mat('#ffab00'),INK=mat('#3a3c46'),add=(g,geo,m,p)=>{const o=new T3.Mesh(geo,m);if(p)o.position.copy(p);g.add(o);return o};
+const rod=(g,a,b,r,m)=>{const d=b.clone().sub(a),o=add(g,new T3.CylinderGeometry(r,r,d.length(),14),m,a.clone().add(b).multiplyScalar(.5));o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return o};
+const ball=(g,r,m,p)=>add(g,new T3.SphereGeometry(r,24,18),m,p);
+const MK={
+ alg(g){const f=(x,y)=>.36*(x*x-y*y),n=2.5,geo=new T3.PlaneGeometry(n,n,60,60),p=geo.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,f(p.getX(i),p.getY(i)));geo.computeVertexNormals();add(g,geo,mat('#ffffff',{side:T3.DoubleSide,roughness:.35}));
+  const L=mat('#d42a20');for(let i=-4;i<=4;i++){const s=i*n/8;for(const w of[0,1]){const q=[...Array(25)].map((_,j)=>{const t=-n/2+j*n/24;return w?V(s,t,f(s,t)):V(t,s,f(t,s))});add(g,new T3.TubeGeometry(new T3.CatmullRomCurve3(q),40,.017,8),L)}}
+  const arrow=(d,m)=>{const e=d.clone().multiplyScalar(1.15);rod(g,V(0,0,0),e,.045,m);const c=add(g,new T3.ConeGeometry(.13,.32,28),m,d.clone().multiplyScalar(1.25));c.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize())};arrow(V(0,0,1.15),GO);arrow(V(.95,.35,.55),INK);ball(g,.1,GO,V(0,0,0));g.rotation.x=-1.05;return null},
+ ele(g){const H=class extends T3.Curve{getPoint(t){const a=t*Math.PI*18;return V(Math.cos(a)*.72,(t-.5)*2.3,Math.sin(a)*.72)}},c=new H();add(g,new T3.TubeGeometry(c,700,.085,14),mat('#f08a4b',{metalness:.85,roughness:.2}));
+  add(g,new T3.CylinderGeometry(.5,.5,3,48),mat('#dfe3ea',{metalness:.9,roughness:.25}));for(const y of[1.5,-1.5])add(g,new T3.CylinderGeometry(.6,.6,.16,48),INK,V(0,y,0));
+  const E=[...Array(7)].map(()=>ball(g,.12,new T3.MeshBasicMaterial({color:new T3.Color('#ffd000').convertSRGBToLinear(),toneMapped:false,fog:false})));g.rotation.z=-.55;return t=>E.forEach((e,i)=>e.position.copy(c.getPoint((i/7+t*.05)%1)).multiply(V(1.16,1,1.16)))},
+ org(g){const P=(r,i)=>V(Math.cos(i*Math.PI/3)*r,Math.sin(i*Math.PI/3)*r,0),B=mat('#dfe3ea',{metalness:.5});for(let i=0;i<6;i++){const a=P(.92,i),b=P(.92,i+1),h=P(1.62,i);ball(g,.33,INK,a);ball(g,.22,W,h);rod(g,a,h,.07,B);if(i%2)rod(g,a,b,.075,B);else for(const z of[-.11,.11])rod(g,a.clone().add(V(0,0,z)),b.clone().add(V(0,0,z)),.06,GO)}g.rotation.x=-.5;return null},
+ ino(g){const n=22;for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.4;ball(g,.2,i%2?GO:W,V(Math.cos(a)*r*.36,y*.36,Math.sin(a)*r*.36))}const E=[];[[1.05,.35,0],[1.35,1.25,.9],[1.62,-.95,.5]].forEach(([r,x,z],j)=>{const s=new T3.Group();s.rotation.set(Math.PI/2+x,0,z);add(s,new T3.TorusGeometry(r,.022,12,140),W);for(let i=0;i<=j;i++)E.push([ball(s,.12,mat('#38e0c8')),r,i/(j+1)*6.283,1.5-j*.35]);g.add(s)});return t=>E.forEach(([e,r,a,v])=>e.position.set(Math.cos(a+t*v)*r,Math.sin(a+t*v)*r,0))},
+ par(g){const v=(a)=>a.map(q=>new T3.Vector2(q[0],q[1])),gl=mat('#ffffff',{transparent:true,opacity:.26,side:T3.DoubleSide,roughness:.04,depthWrite:false});
+  const o=add(g,new T3.LatheGeometry(v([[0,-1.3],[1.05,-1.3],[1.18,-1.2],[1.15,-1.05],[.42,.45],[.38,.6],[.38,1.3]]),72),gl);o.renderOrder=3;add(g,new T3.TorusGeometry(.4,.06,16,60),W,V(0,1.32,0)).rotation.x=Math.PI/2;
+  add(g,new T3.LatheGeometry(v([[0,-1.23],[1,-1.23],[1.08,-1.14],[1.05,-1.03],[.68,-.22],[0,-.22]]),72),mat('#ff3d7f',{roughness:.15}));const B=[...Array(9)].map((_,i)=>ball(g,.05+(i%3)*.03,mat('#ffd1e0')));for(let i=0;i<4;i++)rod(g,V(.86-i*.13,-.6+i*.27,.42-i*.03),V(.66-i*.13,-.6+i*.27,.66-i*.03),.016,W).renderOrder=4;
+  g.rotation.z=.16;return t=>B.forEach((b,i)=>{const q=(i/9+t*.14)%1,r=.3*(1-q*.4);b.position.set(Math.cos(i*2.4)*r,-.2+q*1.7,Math.sin(i*2.4)*r);b.scale.setScalar(Math.sin(q*Math.PI)+.01)})},
+ ai(g){const L=[3,5,5,2].map((n,x)=>[...Array(n)].map((_,i)=>V((x-1.5)*.95,(i-(n-1)/2)*.62,Math.sin(i*2+x)*.3))),K=[];L.forEach((l,x)=>l.forEach((p,i)=>{ball(g,.19,x===0?GO:x===3?mat('#ff5a4d'):W,p);if(L[x+1])L[x+1].forEach(q=>{rod(g,p,q,.014,mat('#8fc4ff'));K.push([p,q])})}));const E=[...Array(12)].map(()=>ball(g,.055,new T3.MeshBasicMaterial({color:new T3.Color('#ffd000').convertSRGBToLinear(),toneMapped:false,fog:false})));return t=>E.forEach((e,i)=>{const n=t*.6+i*.37,[a,b]=K[(Math.floor(n)*7+i*5)%K.length];e.position.lerpVectors(a,b,n%1)})},
+ com(g){const bub=(w,h,r,s)=>{const q=new T3.Shape();q.moveTo(-w+r,-h);q.lineTo(-w+r+.1,-h);q.lineTo(-w+r+s*.05,-h-.42);q.lineTo(-w+r+.62,-h);q.lineTo(w-r,-h);q.quadraticCurveTo(w,-h,w,-h+r);q.lineTo(w,h-r);q.quadraticCurveTo(w,h,w-r,h);q.lineTo(-w+r,h);q.quadraticCurveTo(-w,h,-w,h-r);q.lineTo(-w,-h+r);q.quadraticCurveTo(-w,-h,-w+r,-h);return new T3.ExtrudeGeometry(q,{depth:.26,bevelSize:.09,bevelThickness:.09,bevelSegments:8,curveSegments:24})};
+  add(g,bub(1.05,.62,.4,1),W,V(-.25,-.25,.15));const b=add(g,bub(.72,.44,.3,1),GO,V(-.75,.85,-.45));b.scale.x=-1;b.position.x=.8;b.material=mat('#ffb400',{side:T3.DoubleSide});const D=[-1,0,1].map(i=>ball(g,.14,mat('#c4186b'),V(-.25+i*.45,-.25,.56)));return t=>D.forEach((d,i)=>d.position.y=-.25+Math.max(0,Math.sin(t*3.2-i*.6))*.16)},
+ td(g){const gear=(n,r,h,m)=>{const q=new T3.Shape(),t=.13,s=6.2832/n;for(let i=0;i<n;i++)[[-.27,r-t],[-.15,r+t],[.15,r+t],[.27,r-t]].forEach(([a,d],j)=>{const x=Math.cos((i+a)*s)*d,y=Math.sin((i+a)*s)*d;i||j?q.lineTo(x,y):q.moveTo(x,y)});const o=(x,y,d)=>{const p=new T3.Path();p.absarc(x,y,d,0,6.2832,true);q.holes.push(p)};o(0,0,h);if(n>12)for(let i=0;i<5;i++)o(Math.cos(i*1.2566)*r*.6,Math.sin(i*1.2566)*r*.6,.17);const e=new T3.ExtrudeGeometry(q,{depth:.3,bevelSize:.025,bevelThickness:.04,bevelSegments:4,curveSegments:32});return add(g,e,m)};
+  const a=gear(18,1.08,.2,mat('#f3f4f7',{metalness:.55,roughness:.28})),b=gear(9,.54,.14,GO);a.position.set(-.42,-.3,0);const an=.75;b.position.set(-.42+Math.cos(an)*1.64,-.3+Math.sin(an)*1.64,0);g.rotation.set(-.35,.35,0);return t=>{a.rotation.z=t*.35;b.rotation.z=-(t*.35-an)*2+an+Math.PI+Math.PI/9}}};
+// pictures are drawn small and flat, then every dot becomes a bead
+const G=38,U=10,draw=f=>{const c=document.createElement('canvas');c.width=c.height=G*U;const x=c.getContext('2d');x.scale(U,U);f(x,(a,b,w,h,r,k)=>{x.fillStyle=k;x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.fill()});const d=x.getImageData(0,0,G*U,G*U).data,o=[];for(let j=0;j<G;j++)for(let i=0;i<G;i++){const n=((j*U+U/2)*G*U+i*U+U/2)*4;if(d[n+3]>128)o.push([(i+.5)/G-.5,.5-(j+.5)/G,[d[n],d[n+1],d[n+2]]])}return o};
+const w='#ffffff',g='#ffb400',k='#24252c';
+const book=draw((x,r)=>{for(const s of[-1,1]){x.fillStyle=g;x.beginPath();x.moveTo(19,10);x.lineTo(19+s*18,6);x.lineTo(19+s*18,30);x.lineTo(19,34);x.fill();x.fillStyle=w;x.beginPath();x.moveTo(19+s,9);x.quadraticCurveTo(19+s*9,3,19+s*17,5);x.lineTo(19+s*17,27);x.quadraticCurveTo(19+s*9,25,19+s,31);x.fill();for(let i=0;i<4;i++){x.strokeStyle=i?'#7f9bff':'#1a3fd6';x.lineWidth=1.05;x.beginPath();x.moveTo(19+s*4,12.5+i*4-(i?0:1));x.lineTo(19+s*(i===3?10:14),10.5+i*4-(i?0:1));x.stroke()}}}),
+tick=draw(x=>{x.lineWidth=8;x.lineCap=x.lineJoin='round';x.strokeStyle=w;x.beginPath();x.moveTo(6,20);x.lineTo(15,29);x.lineTo(32,9);x.stroke()}),
+camera=draw((x,r)=>{r(12,5,14,8,2,g);r(2,9,34,23,4,w);const c=(q,z)=>{x.fillStyle=z;x.beginPath();x.arc(19,20.5,q,0,7);x.fill()};c(9.2,k);c(6.4,'#59b7ff');c(3,k);r(29,12,4,3,1,g)}),
+cal=draw((x,r)=>{r(3,5,32,30,3,w);r(3,5,32,8,3,g);r(3,10,32,3,0,g);r(9,2,3,7,1,k);r(26,2,3,7,1,k);for(let j=0;j<3;j++)for(let i=0;i<4;i++)r(6+i*7,16+j*6,5,4,.6,j===1&&i===2?'#d42a20':j<1||j===1&&i<2?'#8d5cf6':'#d5cdf0')}),
+phone=draw((x,r)=>{r(9,1,20,36,4,k);r(11,4,16,30,2,'#d42a20');r(13,7,12,3,.5,w);r(13,11,8,2.6,.5,w);r(13,17,12,4,1,g);for(const i of[0,1])for(const j of[0,1])r(13+i*6.5,23+j*4.6,5.5,3.6,.8,w)}),
+first=draw(x=>{x.fillStyle=w;x.textBaseline='alphabetic';x.font='900 30px Onest,sans-serif';x.fillText('1',1,30);x.fillStyle=g;x.font='900 19px Onest,sans-serif';x.fillText('st',16.6,30)});
+const SH=[null,book,tick,camera,cal,phone,first],N=1050,rnd=(i,s)=>{const v=Math.sin(i*127.1+s*311.7)*43758.5453;return v-Math.floor(v)},lin=c=>{const z=new T3.Color(c[0]/255,c[1]/255,c[2]/255).convertSRGBToLinear();return[z.r,z.g,z.b]};
+const IM=new T3.InstancedMesh(new T3.SphereGeometry(1,14,10),mat('#ffffff'),N);IM.frustumCulled=false;IM.instanceColor=new T3.InstancedBufferAttribute(new Float32Array(N*3),3);sc.add(IM);
+const Z=IM.instanceMatrix.array,K=IM.instanceColor.array,DL=[...Array(N)].map((_,i)=>rnd(i,1)),PAL=[w,w,w,g,g,k].map(c=>lin(hex(c)));
+let A=1,WW=1,HH=1,size=1,ox=0,oy=0,wide=false;
+// every bead's place in every picture: x, y, z, size, colour. Spare beads make a second layer, then a ring around it
+const F=[];const build=()=>{F.length=0;SH.forEach((s,n)=>{const a=new Float32Array(N*7),ord=[...Array(N).keys()].sort((p,q)=>rnd(p,n+7)-rnd(q,n+7));for(let j=0;j<N;j++){const i=ord[j]*7;let c,e;
+ if(!n){const px=rnd(j,2)-.5,py=rnd(j,3)-.5,z=rnd(j,4)*5-5,f=(12-z)/12,busy=wide?(py>-.02&&py<.32&&Math.abs(px)<.4)||(py<-.3):(py>.1&&py<.43)||py<-.2;e=[px*WW*1.12*f,py*HH*1.08*f,z,busy?(py<-.2||rnd(j,6)>.3?.0001:.014+rnd(j,5)*.012):.03+Math.pow(rnd(j,5),4)*.17];c=PAL[j%6]}
+ else{const L=s.length,o=s[j%L],d=Math.floor(j/L);if(d<2&&(d<1||N-L>=L||j<N-60)){e=[ox+o[0]*size,oy+o[1]*size,(d?-1:0)*size/G*1.02,size/G*.53];c=lin(d?o[2].map(v=>v*.72):o[2])}
+  else{const th=rnd(j,9)*6.283,r=size*(.58+rnd(j,8)*.26);e=[ox+Math.cos(th)*r,oy+Math.sin(th)*r*.35,Math.sin(th)*r,.022+rnd(j,6)*.032];c=PAL[j%6]}}
+ a.set([...e,...c],i)}F.push(a)})};
+const O='alg ele org ino par ai com td'.split(' ').map((n,i)=>{const o=new T3.Group(),s=new T3.Group();o.add(s);const f=MK[n](s);f&&f(1);sc.add(o);return{o,f,i}});
+let lw=0,lh=0;const fit=()=>{const a=innerWidth,b=$('gl').clientHeight;if(a===lw&&Math.abs(b-lh)<2)return;lw=a;lh=b;R.setPixelRatio(Math.min(devicePixelRatio||1,ratio));R.setSize(a,b,false);cam.aspect=a/b;cam.updateProjectionMatrix();HH=2*Math.tan(Math.PI/12)*12;WW=HH*a/b;wide=a>=900;size=wide?Math.min(WW*.4,HH*.72):Math.min(WW*.86,HH*.47);ox=wide?WW*.23:0;oy=wide?0:HH*.19;build()};
+let ratio=2,t=0,last=0,cur=where(),mx=0,my=0,cx=0,cy=0,slow=0,n=0,old=-1;
+const SL=[[0,-.03,2],[-.36,.03,1],[.37,.07,1],[.36,-.13,1],[-.38,-.14,1],[-.38,.455,.7],[.4,.45,.7],[.12,.47,.5]],SW=[[0,-.13,1.9],[-.4,.37,1],[.41,.36,1],[.43,-.06,1],[-.43,-.08,1],[-.21,-.2,1],[.23,-.19,1],[.02,.41,.8]],EL=[[-.38,.43],[.38,.42],[-.41,.02],[.41,.03]],EW=[[.02,.34],[.45,.36],[.46,-.3],[.03,-.33],[.24,.43],[.24,-.41]];
+const step=d=>{t+=calm?0:d;const goal=where();cur+=(goal-cur)*(calm?1:Math.min(1,d*7));if(Math.abs(goal-cur)<.0005)cur=goal;paint(cur);
+ const i=Math.min(SH.length-1,Math.floor(cur)),p=cur-i,A=F[i],B=F[Math.min(SH.length-1,i+1)],sw=wide?.32:.26,ca=Math.cos(Math.sin(t*.5)*sw+cx*.35),sa=Math.sin(Math.sin(t*.5)*sw+cx*.35);
+ cx+=(mx-cx)*Math.min(1,d*4);cy+=(my-cy)*Math.min(1,d*4);
+ for(let j=0;j<N;j++){const a=j*7,b=j*16,q=p?ease(cl((p*1.55-DL[j]*.55))):0,m=q*(1-q)*4,sp=j*2.4+t*.9+q*5;let x=A[a]+(B[a]-A[a])*q,y=A[a+1]+(B[a+1]-A[a+1])*q,z=A[a+2]+(B[a+2]-A[a+2])*q,s=A[a+3]+(B[a+3]-A[a+3])*q;
+  x+=Math.cos(sp)*m*(.5+DL[j]);y+=Math.sin(sp)*m*(.5+DL[j]);z+=m*(DL[j]*3.4-.6);
+  if(i<1){const f=1-q;x+=Math.sin(t*.35+j)*.16*f;y+=Math.cos(t*.3+j*1.7)*.2*f}
+  const c0=i<1?ox*q:ox,x0=x-c0;Z[b+12]=c0+x0*ca+z*sa;Z[b+13]=y+cy*.08*z;Z[b+14]=-x0*sa+z*ca;Z[b]=Z[b+5]=Z[b+10]=s;Z[b+15]=1;
+  const e=j*3;K[e]=A[a+4]+(B[a+4]-A[a+4])*q;K[e+1]=A[a+5]+(B[a+5]-A[a+5])*q;K[e+2]=A[a+6]+(B[a+6]-A[a+6])*q}
+ IM.instanceMatrix.needsUpdate=IM.instanceColor.needsUpdate=true;
+ // the subject objects start around the title, fly past you, and come back at the end
+ const E=SH.length-1,out=cur<1?ease(cur):cur>E-1?1-ease(cur-E+1):1,end=cur>2,L=end?(wide?EW:EL):(wide?SW:SL);for(const u of O){const a=L[u.i];u.o.visible=!!a&&out<.999;if(!u.o.visible)continue;const f=1+out*2.2;u.o.position.set(a[0]*WW*f,a[1]*HH*f+Math.sin(t*.8+u.i*1.7)*.07,out*9.5);u.o.scale.setScalar((wide?.36:.25)*(end?.8:a[2]));u.o.rotation.set(.25+Math.sin(t*.5+u.i)*.2,(u.i||end?t*.4+u.i*1.3:Math.sin(t*.5)*.7-.35)+out*3,0);u.f&&u.f(t)}};
+const show=()=>R.render(sc,cam);
+const loop=now=>{requestAnimationFrame(loop);const raw=now-last,d=Math.min(.05,raw/1000||0);last=now;if(document.hidden||$('try').getBoundingClientRect().top<=0)return;fit();if(calm&&cur===where()&&old===cur)return;step(d);show();old=cur;if(ratio>1&&++n>40){slow=Math.max(0,slow+(raw>34?1:-.5));if(slow>25){ratio=1;lw=0}}};
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=1-e.clientY/innerHeight*2},{passive:true});
+fit();step(0);show();document.body.classList.add('gl');requestAnimationFrame(loop)};
+// words and pictures come first. The 3D joins when it has arrived, and is skipped in data-saving mode
+if(!(navigator.connection&&navigator.connection.saveData))addEventListener('load',()=>{const s=document.createElement('script');s.src='three.min.js';s.onload=async()=>{try{if(document.fonts)await document.fonts.load('900 30px Onest','1st')}catch{}try{start()}catch(e){console.warn('3D is not available',e);document.body.classList.remove('gl')}};document.body.append(s)});
 }
 </script></body></html>
