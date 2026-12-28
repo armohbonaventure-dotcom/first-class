@@ -167,12 +167,15 @@ Deno.serve(async (req) => {
   const body = new ReadableStream<Uint8Array>({
     async start(c) {
       const send = (s: string) => c.enqueue(enc.encode(s));
-      // keeps the connection open while Claude reads
+      // keeps the connection open while Claude reads, and stops once the answer starts
       const beat = setInterval(() => { try { send("\n"); } catch { clearInterval(beat); } }, 10_000);
       try {
         send("\n"); // opens the reply at once, while Claude is still thinking
         for await (const e of stream) {
-          if (!lessons && e.type === "content_block_delta" && e.delta.type === "text_delta") send(e.delta.text);
+          if (!lessons && e.type === "content_block_delta" && e.delta.type === "text_delta") {
+            clearInterval(beat);
+            send(e.delta.text);
+          }
         }
         const m = await stream.finalMessage();
         if (lessons) {
