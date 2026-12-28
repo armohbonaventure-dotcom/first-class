@@ -2,7 +2,6 @@
 // Nobody signs in: the keys stay here as secrets, and daily limits keep the use down.
 // It runs on Cloudflare's free daily allowance. If a Claude key is ever added, Claude is used instead.
 import { wrongSum } from "./sums.ts";
-import jpeg from "npm:jpeg-js@0.4.4";
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const SITE = Deno.env.get("FC_SITE") ?? "https://armohbonaventure-dotcom.github.io";
@@ -147,7 +146,7 @@ type Msg = { role: string; content: string };
 const READ = `Copy out everything in this picture as plain text, exactly as written: every question, number, unit, formula and mark. Write maths with ordinary symbols such as x² and fractions like (a + b)/(c - d), not LaTeX. Describe any diagram, graph or table in full, with all its labels and values. For a circuit, give every point where wires meet a letter, then list each part with its value and the two points it joins, looking closely at each label. Do not solve or explain anything. Where you cannot read something, write [cannot read].`;
 
 /** Phone photos often lie on their side, and numbers are then misread. The app sends two small sheets, each showing
- * the photo turned four ways in a different order. The photo is turned only when both sheets give the same answer. */
+ * the photo turned four ways in a different order. It counts only when both sheets give the same answer. */
 const SHEETS = [[0, 90, 180, 270], [180, 0, 270, 90]];
 async function whichWay(c: Cf, sheets: string[]): Promise<number> {
   try {
@@ -167,21 +166,6 @@ async function whichWay(c: Cf, sheets: string[]): Promise<number> {
     console.error("could not check which way is up", String(e));
     return 0;
   }
-}
-
-function turn(image: string, deg: number): string {
-  const p = jpeg.decode(Uint8Array.from(atob(image), (x) => x.charCodeAt(0)), { useTArray: true, maxResolutionInMP: 6, maxMemoryUsageInMB: 100 });
-  const w = p.width, h = p.height, W = deg === 180 ? w : h, H = deg === 180 ? h : w;
-  const a = new Uint32Array(p.data.buffer, p.data.byteOffset, w * h), b = new Uint32Array(w * h);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      b[deg === 90 ? x * W + h - 1 - y : deg === 270 ? (w - 1 - x) * W + y : (h - 1 - y) * W + w - 1 - x] = a[y * w + x];
-    }
-  }
-  const j = jpeg.encode({ width: W, height: H, data: new Uint8Array(b.buffer) }, 82).data;
-  let s = "";
-  for (let i = 0; i < j.length; i += 8192) s += String.fromCharCode(...j.subarray(i, i + 8192));
-  return btoa(s);
 }
 
 /** Read each photo into words, because the solving model cannot see pictures. */
@@ -372,14 +356,16 @@ Deno.serve(async (req) => {
         try {
           if (lessons) send(await cfLessons(free, course, pdf, images as string[], notes));
           else {
-            let pics = images as string[];
+            const pics = images as string[];
             const look = Array.isArray(b.look) ? b.look.filter((x: unknown) => typeof x === "string" && x.length < 600_000 && /^\/9j\/[A-Za-z0-9+/=]+$/.test(x)) : [];
             if (look.length === 2 && pics.length) {
               const deg = await whichWay(free, look);
               if (deg) {
-                pics = [turn(pics[0], deg), ...pics.slice(1)];
-                // the app turns its own copy of the photo too
-                send("\u0005" + deg + "\u0006");
+                // the app turns the photo and sends it again. Doing it here is too much work for the free server
+                send("\u0005" + deg + "\u0006\n\u0004");
+                clearInterval(beat);
+                try { c.close(); } catch { /* already closed */ }
+                return;
               }
             }
             const seen = await cfRead(free, pics);
