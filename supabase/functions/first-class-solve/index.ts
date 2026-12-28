@@ -2,6 +2,7 @@
 // Nobody signs in: the keys stay here as secrets, and daily limits keep the use down.
 // It runs on Cloudflare's free daily allowance. If a Claude key is ever added, Claude is used instead.
 import { wrongSum } from "./sums.ts";
+import { TOPICS } from "./topics.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const SITE = Deno.env.get("FC_SITE") ?? "https://armohbonaventure-dotcom.github.io";
@@ -320,7 +321,85 @@ const same = (s: string) => s.normalize("NFKC").toLowerCase().replace(/&/g, " an
 
 const text = (v: unknown, n: number) => typeof v === "string" ? v.trim().slice(0, n) : "";
 
+/** Calls a database function that only the server may use. */
+async function db(fn: string, body: unknown) {
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const r = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/" + fn, {
+    method: "POST",
+    headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!r.ok) throw new Error(fn + " " + r.status);
+  return r.status === 204 ? null : await r.json();
+}
+
+// Daily reminders. The signing key is made here once and kept in a table only the server can read.
+const b64 = (x: Uint8Array | string) =>
+  btoa(typeof x === "string" ? x : String.fromCharCode(...x)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const EC = { name: "ECDSA", namedCurve: "P-256" };
+async function signer(): Promise<{ key: CryptoKey; pub: string }> {
+  let v = await db("fc_server", { name: "push" });
+  if (!v) {
+    const k = await crypto.subtle.generateKey(EC, true, ["sign", "verify"]) as CryptoKeyPair;
+    v = await db("fc_server", { name: "push", v: JSON.stringify(await crypto.subtle.exportKey("jwk", k.privateKey)) });
+  }
+  const j = JSON.parse(v);
+  const raw = (x: string) => Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  return { key: await crypto.subtle.importKey("jwk", j, EC, false, ["sign"]), pub: b64(new Uint8Array([4, ...raw(j.x), ...raw(j.y)])) };
+}
+/** Sends an empty message to each phone. The app on the phone writes the words, so no study details pass through. */
+async function remind(ends: string[]): Promise<{ sent: number; gone: number; failed: number }> {
+  const n = { sent: 0, gone: 0, failed: 0 }, gone: string[] = [], pass: Record<string, string> = {};
+  if (!ends.length) return n;
+  const { key, pub } = await signer();
+  for (const aud of new Set(ends.map((x) => new URL(x).origin))) {
+    const t = b64('{"typ":"JWT","alg":"ES256"}') + "." + b64(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 43200, sub: SITE + "/first-class/" }));
+    const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(t));
+    pass[aud] = `vapid t=${t}.${b64(new Uint8Array(sig))}, k=${pub}`;
+  }
+  for (let i = 0; i < ends.length; i += 20) {
+    await Promise.all(ends.slice(i, i + 20).map(async (x) => {
+      try {
+        const r = await fetch(x, { method: "POST", redirect: "error", headers: { authorization: pass[new URL(x).origin], ttl: "14400", urgency: "normal" }, signal: AbortSignal.timeout(10_000) });
+        if (r.status === 404 || r.status === 410) { n.gone++; gone.push(x); }
+        else if (r.ok) n.sent++;
+        else { n.failed++; console.error("push", new URL(x).host, r.status, (await r.text()).slice(0, 120)); }
+      } catch (e) { n.failed++; console.error("push", String(e)); }
+    }));
+  }
+  if (gone.length) await db("fc_push_gone", { gone });
+  return n;
+}
+/** Makes one common lesson that is missing. It runs in the last hour of the day, on what is left of the free allowance. */
+async function ahead(c: Cf): Promise<string> {
+  const all = new Map(TOPICS.flatMap(([course, t]) => t.split("|").map((x) => [same(course) + "|" + same(x), [course, x]] as const)));
+  const need: string[] = await db("fc_lesson_need", { names: [...all.keys()] });
+  if (!need.length) return "all made";
+  const name = need[Math.floor(Math.random() * need.length)], [course, topic] = all.get(name)!;
+  try {
+    const l = await cfLessons(c, course, "", [], "", topic);
+    if (!(JSON.parse(l).topics?.[0]?.questions?.length >= 3)) return "too short: " + name;
+    return (await kept("put", name, l) ? "made: " : "not kept: ") + name;
+  } catch (e) { return "stopped: " + (e instanceof Told ? e.message : String(e)); }
+}
+async function night(req: Request): Promise<Response> {
+  const want = await db("fc_server", { name: "cron" }), sent = await hash("c" + (req.headers.get("x-fc-cron") ?? ""));
+  if (!want || sent !== want) return out(403, { error: "bad" });
+  const { job } = await req.json().catch(() => ({}));
+  if (job === "remind") return out(200, await remind(await db("fc_push_due", { h: new Date().getUTCHours() })));
+  const c = await getLink();
+  if (job === "lesson" && c) return out(200, { lesson: await ahead(c) });
+  return out(400, { error: "bad" });
+}
+
 Deno.serve(async (req) => {
+  if (req.method === "POST" && req.headers.has("x-fc-cron")) {
+    try { return await night(req); } catch (e) { console.error(String(e)); return out(500, { error: "bad" }); }
+  }
+  if (req.method === "GET" && new URL(req.url).searchParams.has("key")) {
+    try { return out(200, { key: (await signer()).pub }); } catch (e) { console.error(String(e)); return out(500, { error: "bad" }); }
+  }
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const key = Deno.env.get("ANTHROPIC_API_KEY")?.trim();
   const free = key || req.method !== "GET" && req.method !== "POST" ? null : await getLink();

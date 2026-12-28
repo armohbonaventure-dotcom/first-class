@@ -28,4 +28,11 @@ export default {
     }
     return new Response("no", { status: 404 });
   },
+  // Every hour it asks the server to send the daily reminders. In the last hour of the day it also asks for
+  // one common lesson every 5 minutes, so the free allowance students left over is not wasted.
+  async scheduled(e, env) {
+    const job = e.cron === "0 * * * *" ? "remind" : "lesson";
+    const r = await fetch(env.SERVER, { method: "POST", headers: { "x-fc-cron": env.CRON_KEY, "content-type": "application/json" }, body: JSON.stringify({ job }) });
+    console.log(JSON.stringify({ job, status: r.status, result: (await r.text()).slice(0, 300) }));
+  },
 };
