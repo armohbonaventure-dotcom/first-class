@@ -95,7 +95,14 @@ async function cf(c: Cf, path: string, body: BodyInit): Promise<Response> {
 
 /** This model likes Markdown and LaTeX, which the app does not show. Turn a line into plain text. */
 function plain(l: string): string {
+  const up: Record<string, string> = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", "+": "⁺", n: "ⁿ", x: "ˣ" };
+  const raise = (x: string) => [...x].every((y) => up[y]) ? [...x].map((y) => up[y]).join("") : "";
+  l = l.replace(/[\u202f\u00a0\u2009]/g, " ").replace(/\u2011/g, "-");
+  // a line that is only bold is really a heading
+  l = l.replace(/^\s*\*\*([A-Za-z][A-Za-z ,'-]{1,50}):?\*\*:?\s*$/, "# $1");
   if (/[$\\]/.test(l)) {
+    l = l.replace(/\\(?:displaystyle|limits|big[lr]?|Big[lr]?)(?![A-Za-z])/g, "").replace(/\^\{\s*\\circ\s*\}|\^\\circ/g, "°")
+      .replace(/\^\{([^{}\\]*)\}/g, (_, x) => raise(x) || `^(${x})`).replace(/_\{([^{}\\]*)\}/g, "_$1");
     l = l.replace(/\$\$?|\\[()[\]]/g, "").replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g, "$1");
     for (let i = 0; i < 4; i++) {
       l = l.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => {
@@ -112,15 +119,31 @@ function plain(l: string): string {
     };
     l = l.replace(/\\([A-Za-z]+)/g, (_, n) => sym[n] ?? n).replace(/\\[,;:! ]/g, " ").replace(/\^°/g, "°");
   }
-  const up: Record<string, string> = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", "+": "⁺", n: "ⁿ" };
-  return l.replace(/\^\{([^{}]*)\}/g, (_, x) => [...x].every((y) => up[y]) ? [...x].map((y) => up[y]).join("") : `^(${x})`)
+  return l.replace(/\^\{([^{}]*)\}/g, (_, x) => raise(x) || `^(${x})`).replace(/\^([-+]?\d+)/g, (_, x) => raise(x))
     .replace(/_\{([^{}]*)\}/g, "_$1").replace(/\*\*(.+?)\*\*/g, "$1").replace(/`/g, "")
     .replace(/^\s*#{1,6}\s+/, "# ").replace(/^\s*\*\s+/, "- ").replace(/^```\w*$/, "");
 }
 
-type Msg = { role: string; content: unknown };
+type Msg = { role: string; content: string };
+
+const READ = `Copy out everything in this picture as plain text, exactly as written: every question, number, unit, formula and mark. Write maths with ordinary symbols such as x² and fractions like (a + b)/(c - d), not LaTeX. Describe any diagram, graph or table in full, with all its labels and values. Do not solve or explain anything. Where you cannot read something, write [cannot read].`;
+
+/** Read each photo into words, because the solving model cannot see pictures. */
+async function cfRead(c: Cf, images: string[]): Promise<string[]> {
+  return await Promise.all(images.map(async (x) => {
+    const r = await (await cf(c, "see", JSON.stringify({
+      messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } }, { type: "text", text: READ }] }],
+      chat_template_kwargs: { enable_thinking: false },
+      max_completion_tokens: 2500,
+    }))).json();
+    const t = r.choices?.[0]?.message?.content;
+    if (typeof t !== "string" || !t.trim()) throw new Told("busy");
+    return t.trim();
+  }));
+}
+
 async function cfSolve(c: Cf, messages: Msg[], send: (s: string) => void) {
-  const r = await cf(c, "chat", JSON.stringify({ messages, stream: true, max_completion_tokens: 8000 }));
+  const r = await cf(c, "chat", JSON.stringify({ messages, stream: true, reasoning_effort: "medium", max_completion_tokens: 8000 }));
   let buf = "", line = "", any = false, cut = false;
   const eat = (raw: string) => {
     if (!raw.startsWith("data:")) return;
@@ -153,15 +176,14 @@ async function cfLessons(c: Cf, course: string, pdf: string, images: string[], n
     if (x?.format !== "error" && typeof x?.data === "string") notes = x.data.trim();
     if (notes.replace(/[^\p{L}]/gu, "").length < 80) throw new Told("scan");
   }
+  if (images.length) notes = (await cfRead(c, images)).join("\n\n");
   if (notes.length > 100_000) throw new Told("long");
   const r = await cf(c, "chat", JSON.stringify({
+    reasoning_effort: "low",
     max_completion_tokens: 9000,
     messages: [{ role: "system", content: LESSONS + `\n- Reply with JSON only, in this shape: {"topics":[{"name":"","idea":"","ex":"","sol":"","questions":[{"q":"","a":""}]}]}` }, {
       role: "user",
-      content: [
-        ...images.map((x) => ({ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } })),
-        { type: "text", text: (notes ? `<slides>\n${notes}\n</slides>\n` : "") + `Course: ${course || "not given"}. Make study topics from these slides.` },
-      ],
+      content: `<slides>\n${notes}\n</slides>\nCourse: ${course || "not given"}. Make study topics from these slides.`,
     }],
     response_format: { type: "json_schema", json_schema: { name: "lessons", strict: true, schema: SCHEMA } },
   }));
@@ -171,7 +193,7 @@ async function cfLessons(c: Cf, course: string, pdf: string, images: string[], n
     try { o = JSON.parse(m.slice(m.indexOf("{"), m.lastIndexOf("}") + 1)); } catch { throw new Told("busy"); }
   }
   if (!Array.isArray(o?.topics)) throw new Told("busy");
-  return JSON.stringify(o, (_, v) => typeof v === "string" ? v.split("\n").map(plain).join("\n") : v);
+  return JSON.stringify(o, (_, v) => typeof v === "string" ? v.split("\n").map((l) => plain(l).replace(/^# /, "")).join("\n") : v);
 }
 
 const hash = async (s: string) =>
@@ -255,10 +277,9 @@ Deno.serve(async (req) => {
   }
 
   if (free) {
-    const img = (images as string[]).map((x) => ({ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } }));
     const chat: Msg[] = [{ role: "system", content: SYSTEM }, {
       role: "user",
-      content: [...img, { type: "text", text: (course ? `Course: ${course}.\n` : "") + ((past.length ? past[0].q : q) || "Solve the question in this photo and teach me how.") }],
+      content: (course ? `Course: ${course}.\n` : "") + ((past.length ? past[0].q : q) || "Solve the question in this photo and teach me how."),
     }];
     past.forEach((x, i) => chat.push({ role: "assistant", content: x.a }, { role: "user", content: past[i + 1]?.q ?? (q || "Explain that again in simpler words.") }));
     const enc = new TextEncoder();
@@ -269,7 +290,11 @@ Deno.serve(async (req) => {
         const beat = setInterval(() => send("\n"), 10_000);
         try {
           if (lessons) send(await cfLessons(free, course, pdf, images as string[], notes));
-          else await cfSolve(free, chat, (s) => { clearInterval(beat); send(s); });
+          else {
+            const seen = await cfRead(free, images as string[]);
+            if (seen.length) chat[1].content = seen.map((x, i) => `<photo number="${i + 1}">\n${x}\n</photo>\n`).join("") + chat[1].content;
+            await cfSolve(free, chat, (s) => { clearInterval(beat); send(s); });
+          }
           send("\n\u0004");
         } catch (e) {
           if (!(e instanceof Told)) console.error(e);

@@ -843,7 +843,7 @@ async function sJoin(){const c=$('sc').value.toUpperCase().replace(/[^0-9A-Z]/g,
 addEventListener('online',syncNow);document.addEventListener('visibilitychange',()=>{if(SY){clearTimeout(sT);syncNow()}});setInterval(()=>{if(SY&&!document.hidden)syncNow()},8000);
 $('sync').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='sc')sJoin()});
 /* each person has their own name, courses, timetable and files */
-let AI=false,AIB='';try{AIB=localStorage.getItem('fc-ai')||'';AI=!!AIB&&AIB!=='0'}catch{}const aiN=()=>AIB==='claude'?'Claude, an AI made by Anthropic':'an AI called Gemma, run by Cloudflare';document.body.classList.toggle('noai',!AI&&!window.claude);
+let AI=false,AIB='';try{AIB=localStorage.getItem('fc-ai')||'';AI=!!AIB&&AIB!=='0'}catch{}const aiN=()=>AIB==='claude'?'Claude, an AI made by Anthropic':'a free AI run by Cloudflare';document.body.classList.toggle('noai',!AI&&!window.claude);
 let ME={},meSig='',HI=null,FL=[];const D0=DAYS,B0=BASE;
 const clean=s=>String(s||'').replace(/\s*&\s*/g,' and ').replace(/[<>"`\\]/g,'').replace(/'/g,'’').replace(/\s+/g,' ').trim().slice(0,40),isD=s=>/^20\d\d-[01]\d-[0-3]\d$/.test(s||'');
 const needMe=()=>!window.claude&&!it('p-me').on,exD=()=>ME.fix?'2027-01-25':isD(ME.ex)?ME.ex:'';

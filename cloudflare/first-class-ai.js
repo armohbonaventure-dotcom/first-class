@@ -1,6 +1,7 @@
 // First Class: small Cloudflare helper. Only the First Class server can use it.
 // KEY_HASH is the SHA-256 of the private token the server sends.
-const MODEL = "@cf/google/gemma-4-26b-a4b-it";
+// /see reads photos, /chat solves and writes lessons (it is fast, but cannot see pictures)
+const MODELS = { "/see": "@cf/google/gemma-4-26b-a4b-it", "/chat": "@cf/openai/gpt-oss-120b" };
 const hash = async (s) => new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
 
 export default {
@@ -11,9 +12,9 @@ export default {
     if (req.method !== "POST") return new Response("no", { status: 405 });
     const path = new URL(req.url).pathname;
     try {
-      if (path === "/chat") {
+      if (MODELS[path]) {
         const body = await req.json();
-        const r = await env.AI.run(MODEL, body);
+        const r = await env.AI.run(MODELS[path], body);
         return body.stream ? new Response(r, { headers: { "content-type": "text/event-stream" } }) : Response.json(r);
       }
       if (path === "/pdf") {
