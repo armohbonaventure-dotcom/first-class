@@ -322,6 +322,8 @@ Deno.serve(async (req) => {
           if (lessons) send(await cfLessons(free, course, pdf, images as string[], notes));
           else {
             const seen = await cfRead(free, images as string[]);
+            // the app keeps the question's words, so the student can practise it later
+            if (seen.length && b.want === "q") send("\u0001" + seen.join("\n").replace(/[\u0000-\u0008]/g, "").slice(0, 1900) + "\u0002");
             if (seen.length) chat[1].content = seen.map((x, i) => `<photo number="${i + 1}">\n${x}\n</photo>\n`).join("") + chat[1].content;
             await cfSolve(free, chat, (s) => { clearInterval(beat); send(s); });
           }
