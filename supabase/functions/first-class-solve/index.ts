@@ -371,6 +371,28 @@ async function remind(ends: string[]): Promise<{ sent: number; gone: number; fai
   if (gone.length) await db("fc_push_gone", { gone });
   return n;
 }
+const CHECK = `You check a short lesson before students see it. An earlier writer made mistakes, so trust nothing.
+- Solve every question yourself from the start, then compare with the given answer.
+- A question is bad if its answer is wrong, a needed value is missing, the values cannot happen in real life (such as a pressure below a perfect vacuum, or a speed that breaks the energy given), or the wording can mean two things.
+- idea is bad if any statement in it is false or out of date. ex is bad if its solution is wrong.
+- A rounding difference is not bad.
+- Reply with JSON only: {"idea":"ok or bad","ex":"ok or bad","questions":["ok or bad", one for each question in order],"why":"short reason for each bad one"}`;
+/** Works the lesson out a second time and takes out what is wrong. Gives "" when the lesson should not be kept. */
+async function checked(c: Cf, l: string): Promise<string> {
+  const o = JSON.parse(l), t = o.topics?.[0];
+  if (!(t?.questions?.length >= 3)) return "";
+  const r = await (await cf(c, "chat", JSON.stringify({
+    reasoning_effort: "medium",
+    max_completion_tokens: 7000,
+    messages: [{ role: "system", content: CHECK }, { role: "user", content: JSON.stringify(t) }],
+  }), AbortSignal.timeout(80_000))).json();
+  const m = String(r.choices?.[0]?.message?.content ?? ""), v = JSON.parse(m.slice(m.indexOf("{"), m.lastIndexOf("}") + 1));
+  if (v.why) console.log("lesson check:", t.name, String(v.why).slice(0, 300));
+  if (v.idea !== "ok" || !Array.isArray(v.questions) || v.questions.length !== t.questions.length) return "";
+  if (v.ex !== "ok") t.ex = t.sol = "";
+  t.questions = t.questions.filter((_: unknown, i: number) => v.questions[i] === "ok");
+  return t.questions.length >= 3 ? JSON.stringify(o) : "";
+}
 /** Makes one common lesson that is missing. It runs in the last hour of the day, on what is left of the free allowance. */
 async function ahead(c: Cf): Promise<string> {
   const all = new Map(TOPICS.flatMap(([course, t]) => t.split("|").map((x) => [same(course) + "|" + same(x), [course, x]] as const)));
@@ -378,8 +400,8 @@ async function ahead(c: Cf): Promise<string> {
   if (!need.length) return "all made";
   const name = need[Math.floor(Math.random() * need.length)], [course, topic] = all.get(name)!;
   try {
-    const l = await cfLessons(c, course, "", [], "", topic);
-    if (!(JSON.parse(l).topics?.[0]?.questions?.length >= 3)) return "too short: " + name;
+    const l = await checked(c, await cfLessons(c, course, "", [], "", topic));
+    if (!l) return "did not pass the check: " + name;
     return (await kept("put", name, l) ? "made: " : "not kept: ") + name;
   } catch (e) { return "stopped: " + (e instanceof Told ? e.message : String(e)); }
 }
