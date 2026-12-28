@@ -5,6 +5,7 @@ const NUM = /^\d+(?:\.\d+)?/;
 
 const tidy = (s: string) =>
   s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+/g, (x) => "^(" + [...x].map((y) => SUP[y]).join("") + ")")
+    .replace(/(\d)[eE]([-+−]?\d+)(?!\w|\.\d)/g, (_, a, b) => `${a}×10^(${b.replace("−", "-")})`)
     .replace(/(\d)\s*[xX*·⋅]\s*(?=[\d(])/g, "$1×").replace(/\)\s*[xX*·⋅]\s*(?=[\d(])/g, ")×")
     .replace(/[−–]/g, "-").replace(/÷/g, "/").replace(/(\d),(?=\d{3}(?!\d))/g, "$1");
 
@@ -17,6 +18,7 @@ export function calc(s: string): number | null {
   const atom = (): number => {
     gap();
     if (s[i] === "-") { i++; return -power(); }
+    if (s[i] === "+") { i++; return power(); }
     if (s[i] === "√") { i++; return Math.sqrt(atom()); }
     if (s[i] === "(") { i++; const v = add(); gap(); if (s[i++] !== ")") bad(); return v; }
     const m = s.slice(i).match(NUM);
@@ -50,20 +52,17 @@ export function wrongSum(text: string): string {
       // sums made only of 0 and 1 may be binary or logic
       if (v === null || !/[2-9]/.test(left)) continue;
       const right = tidy(part[i + 1]).trim();
-      let w = calc(right), unit = "", last = right;
-      if (w === null) {
-        const m = right.match(/^-?\d+(?:\.\d+)?(?:×10\^(?:\(-?\d+\)|\d+))?(?![\d^])/);
-        if (!m) continue;
-        last = m[0];
-        unit = right.slice(last.length).trim();
-        if (/^[-+×/^√(]/.test(unit) || /^\.\d/.test(unit)) continue;
-        w = calc(last);
-      }
+      // only a finished answer is judged. "8 × 3 / 2 = (8 × 3)" is working that goes on
+      const n = right.match(/^-?\d+(?:\.\d+)?(?:×10\^(?:\([-+]?\d+\)|\d+))?(?![\d^])/);
+      if (!n) continue;
+      const last = n[0], unit = right.slice(last.length).trim();
+      if (/^[-+×/^√]/.test(unit) || /^\.\d/.test(unit) || /^\(\s*[\d-]/.test(unit)) continue;
+      const w = calc(last);
       if (w === null) continue;
       // how far rounding alone could move the written answer
       const m = last.match(/^-?\d+(?:\.(\d+))?(?:×10\^\(?(-?\d+))?/);
       const step = m ? 0.51 * 10 ** (-(m[1]?.length ?? 0) + +(m[2] ?? 0)) : 0;
-      const ok = (x: number) => Math.abs(x - w!) <= Math.max(0.02 * Math.abs(x), step);
+      const ok = (x: number) => Math.abs(x - w) <= Math.max(0.02 * Math.abs(x), step);
       if (ok(v)) continue;
       // the answer may be in another unit, such as kPa for Pa, or a percentage
       if (unit[0] === "%" && ok(v * 100)) continue;
