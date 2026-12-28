@@ -146,28 +146,26 @@ type Msg = { role: string; content: string };
 
 const READ = `Copy out everything in this picture as plain text, exactly as written: every question, number, unit, formula and mark. Write maths with ordinary symbols such as x² and fractions like (a + b)/(c - d), not LaTeX. Describe any diagram, graph or table in full, with all its labels and values. For a circuit, give every point where wires meet a letter, then list each part with its value and the two points it joins, looking closely at each label. Do not solve or explain anything. Where you cannot read something, write [cannot read].`;
 
-/** Phone photos often lie on their side, and numbers are then misread. Ask which way is up, and turn the photo.
- * Gives the photo and how far it was turned clockwise. */
-async function upright(c: Cf, image: string): Promise<{ image: string; deg: number }> {
-  const top = async (x: string) => {
-    const r = await (await cf(c, "see", JSON.stringify({
-      messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } }, { type: "text", text: "Look at the letters and numbers written in this picture. When the picture is turned so that they read normally, which edge of the picture as you see it now becomes the top? Answer with one word: TOP if they already read normally, BOTTOM if they are upside down, LEFT if their tops point to the left edge, or RIGHT if their tops point to the right edge." }] }],
-      chat_template_kwargs: { enable_thinking: false },
-      max_completion_tokens: 8,
-    }), AbortSignal.timeout(9_000))).json();
-    return String(r.choices?.[0]?.message?.content ?? "").toUpperCase().match(/TOP|BOTTOM|LEFT|RIGHT/)?.[0] ?? "TOP";
-  };
+/** Phone photos often lie on their side, and numbers are then misread. The app sends two small sheets, each showing
+ * the photo turned four ways in a different order. The photo is turned only when both sheets give the same answer. */
+const SHEETS = [[0, 90, 180, 270], [180, 0, 270, 90]];
+async function whichWay(c: Cf, sheets: string[]): Promise<number> {
   try {
-    const at = await top(image), deg = { LEFT: 90, BOTTOM: 180, RIGHT: 270 }[at] ?? 0;
-    if (!deg) return { image, deg };
-    const turned = turn(image, deg);
-    // only keep it when it now looks right
-    const now = await top(turned);
-    console.log("photo top was", at, "and is now", now);
-    return now === "TOP" ? { image: turned, deg } : { image, deg: 0 };
+    const got = await Promise.all(sheets.map(async (x, i) => {
+      const r = await (await cf(c, "see", JSON.stringify({
+        messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } }, { type: "text", text: "This sheet shows one photo four times, turned four different ways. The copies are numbered 1, 2, 3 and 4. In only one copy do the handwritten or printed letters and numbers stand upright and read from left to right. Which copy is it? Answer with one digit." }] }],
+        chat_template_kwargs: { enable_thinking: false },
+        temperature: 0,
+        max_completion_tokens: 8,
+      }), AbortSignal.timeout(9_000))).json();
+      const n = String(r.choices?.[0]?.message?.content ?? "").match(/[1-4]/);
+      return n ? SHEETS[i][+n[0] - 1] : -1;
+    }));
+    console.log("which way up:", got.join(" "));
+    return got[0] === got[1] && got[0] > 0 ? got[0] : 0;
   } catch (e) {
     console.error("could not check which way is up", String(e));
-    return { image, deg: 0 };
+    return 0;
   }
 }
 
@@ -375,11 +373,14 @@ Deno.serve(async (req) => {
           if (lessons) send(await cfLessons(free, course, pdf, images as string[], notes));
           else {
             let pics = images as string[];
-            if (b.turn === true && pics.length) {
-              const up = await Promise.all(pics.map((x) => upright(free, x)));
-              pics = up.map((x) => x.image);
-              // the app turns its own copy of the photo too
-              if (up.some((x) => x.deg)) send("\u0005" + up.map((x) => x.deg).join(",") + "\u0006");
+            const look = Array.isArray(b.look) ? b.look.filter((x: unknown) => typeof x === "string" && x.length < 600_000 && /^\/9j\/[A-Za-z0-9+/=]+$/.test(x)) : [];
+            if (look.length === 2 && pics.length) {
+              const deg = await whichWay(free, look);
+              if (deg) {
+                pics = [turn(pics[0], deg), ...pics.slice(1)];
+                // the app turns its own copy of the photo too
+                send("\u0005" + deg + "\u0006");
+              }
             }
             const seen = await cfRead(free, pics);
             // the app keeps the question's words, so the student can practise it later
