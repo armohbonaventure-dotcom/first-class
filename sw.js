@@ -1,5 +1,5 @@
 // Keeps First Class working without internet.
-const V='fc-f1bed910',A=["./", "index.html", "three.min.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "onest-latin-ext.woff2", "onest-latin.woff2", "pic/alg.webp", "pic/ele.webp", "pic/org.webp", "pic/ino.webp", "pic/par.webp", "pic/ai.webp", "pic/com.webp", "pic/td.webp"];
+const V='fc-73c70654',A=["./", "index.html", "three.min.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "onest-latin-ext.woff2", "onest-latin.woff2", "pic/alg.webp", "pic/ele.webp", "pic/org.webp", "pic/ino.webp", "pic/par.webp", "pic/ai.webp", "pic/com.webp", "pic/td.webp"];
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A)).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('fc-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
 addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;

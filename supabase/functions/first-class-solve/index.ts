@@ -7,7 +7,7 @@ import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const SITE = Deno.env.get("FC_SITE") ?? "https://armohbonaventure-dotcom.github.io";
 const num = (k: string, d: number) => Number(Deno.env.get(k)) || d;
-const PER_DEVICE = num("FC_PER_DEVICE", 15), PER_ADDR = num("FC_PER_ADDR", 60), PER_DAY = num("FC_PER_DAY", 100);
+const PER_DEVICE = num("FC_PER_DEVICE", 15), PER_ADDR = num("FC_PER_ADDR", 90), PER_DAY = num("FC_PER_DAY", 100);
 const MAX_BODY = 12_000_000;
 const SLIDES_COST = 5; // turning slides into lessons counts as five questions
 const TOPIC_COST = 2;
