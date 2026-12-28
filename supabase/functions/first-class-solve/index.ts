@@ -263,6 +263,24 @@ async function take(device: string, addr: string): Promise<string> {
   return await r.json();
 }
 
+/** Topic lessons are kept, so the next student who types the same course and topic gets one without using the AI.
+ * They hold no details of who asked. If this fails, a new lesson is made as usual. */
+async function kept(act: "get" | "put" | "drop", name: string, body: string | null = null): Promise<string | null> {
+  try {
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const r = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/rpc/fc_lesson", {
+      method: "POST",
+      headers: { apikey: key, authorization: "Bearer " + key, "content-type": "application/json" },
+      body: JSON.stringify({ act, name, body }),
+      signal: AbortSignal.timeout(5_000),
+    });
+    if (!r.ok) throw new Error("kept lessons " + r.status);
+    const v = await r.json();
+    return typeof v === "string" ? v : null;
+  } catch (e) { console.error(String(e)); return null; }
+}
+const same = (s: string) => s.normalize("NFKC").toLowerCase().replace(/&/g, " and ").replace(/[^\p{L}\p{N}+#]+/gu, " ").trim();
+
 const text = (v: unknown, n: number) => typeof v === "string" ? v.trim().slice(0, n) : "";
 
 Deno.serve(async (req) => {
@@ -295,6 +313,11 @@ Deno.serve(async (req) => {
   if (images.some((x) => typeof x !== "string" || !/^\/9j\/[A-Za-z0-9+/=]+$/.test(x))) return out(400, { error: "bad" });
   const past = (Array.isArray(b.past) ? b.past.slice(-4) : [])
     .map((x) => ({ q: text(x?.q, 2000), a: text(x?.a, 12000) })).filter((x) => x.q && x.a);
+
+  const name = topic && same(topic) ? same(course) + "|" + same(topic) : "";
+  if (name && b.wrong === true) { await kept("drop", name); return out(200, { ok: true }); }
+  const old = name ? await kept("get", name) : null;
+  if (old) return new Response("\n" + old + "\n\u0004", { headers: { ...cors, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 
   const client = new Anthropic({ apiKey: key || "none" });
   const model = "claude-opus-5-6";
@@ -342,7 +365,11 @@ Deno.serve(async (req) => {
         send("\n");
         const beat = setInterval(() => send("\n"), 10_000);
         try {
-          if (lessons) send(await cfLessons(free, course, pdf, images as string[], notes, topic));
+          if (lessons) {
+            const l = await cfLessons(free, course, pdf, images as string[], notes, topic);
+            send(l);
+            if (name && JSON.parse(l).topics?.[0]?.questions?.length >= 3) await kept("put", name, l);
+          }
           else {
             const pics = images as string[];
             const look = Array.isArray(b.look) ? b.look.filter((x: unknown) => typeof x === "string" && x.length < 600_000 && /^\/9j\/[A-Za-z0-9+/=]+$/.test(x)) : [];
