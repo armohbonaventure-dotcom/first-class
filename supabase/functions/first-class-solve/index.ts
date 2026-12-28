@@ -60,20 +60,34 @@ const SCHEMA = obj({
   },
 });
 
-const CF_MODEL = "@cf/google/gemma-4-26b-a4b-it";
-type Cf = { id: string; key: string };
+// The free helper is a small Cloudflare Worker (cloudflare/first-class-ai.js).
+// Its address and private token are in the table fc_ai_link, which only the server can read.
+type Cf = { url: string; token: string };
+let link: Cf | null = null;
+async function getLink(): Promise<Cf | null> {
+  if (link) return link;
+  try {
+    const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const r = await fetch(Deno.env.get("SUPABASE_URL") + "/rest/v1/fc_ai_link?select=url,token", {
+      headers: { apikey: key, authorization: "Bearer " + key },
+    });
+    if (!r.ok) throw new Error("link " + r.status);
+    link = (await r.json())[0] ?? null;
+  } catch (e) { console.error(e); }
+  return link;
+}
 class Told extends Error {} // a reason the app can explain to the student
 
 async function cf(c: Cf, path: string, body: BodyInit): Promise<Response> {
-  const r = await fetch(`${Deno.env.get("FC_CF_URL") ?? "https://api.cloudflare.com"}/client/v4/accounts/${c.id}/ai/${path}`, {
+  const r = await fetch(`${c.url}/${path}`, {
     method: "POST",
-    headers: { authorization: "Bearer " + c.key, ...(typeof body === "string" ? { "content-type": "application/json" } : {}) },
+    headers: { authorization: "Bearer " + c.token },
     body,
     signal: AbortSignal.timeout(140_000),
   });
   if (r.ok) return r;
   const t = (await r.text()).slice(0, 300);
-  console.error(`cloudflare ${path.split("/")[0]} ${r.status} ${t}`);
+  console.error(`cloudflare ${path} ${r.status} ${t}`);
   // 3036 means the free allowance for today is used up. Other 429s mean it is busy
   if (/\b3036\b|daily free allocation/.test(t)) throw new Told("all");
   throw new Told(r.status === 429 || r.status >= 500 ? "busy" : "bad");
@@ -106,7 +120,7 @@ function plain(l: string): string {
 
 type Msg = { role: string; content: unknown };
 async function cfSolve(c: Cf, messages: Msg[], send: (s: string) => void) {
-  const r = await cf(c, "v1/chat/completions", JSON.stringify({ model: CF_MODEL, messages, stream: true, max_completion_tokens: 8000 }));
+  const r = await cf(c, "chat", JSON.stringify({ messages, stream: true, max_completion_tokens: 8000 }));
   let buf = "", line = "", any = false, cut = false;
   const eat = (raw: string) => {
     if (!raw.startsWith("data:")) return;
@@ -135,16 +149,12 @@ async function cfSolve(c: Cf, messages: Msg[], send: (s: string) => void) {
 
 async function cfLessons(c: Cf, course: string, pdf: string, images: string[], notes: string): Promise<string> {
   if (pdf) {
-    const f = new FormData();
-    f.append("files", new Blob([Uint8Array.from(atob(pdf), (x) => x.charCodeAt(0))], { type: "application/pdf" }), "slides.pdf");
-    const j = await (await cf(c, "tomarkdown", f)).json();
-    const x = (Array.isArray(j.result) ? j.result : [j.result])[0];
+    const x = await (await cf(c, "pdf", Uint8Array.from(atob(pdf), (x) => x.charCodeAt(0)))).json();
     if (x?.format !== "error" && typeof x?.data === "string") notes = x.data.trim();
     if (notes.replace(/[^\p{L}]/gu, "").length < 80) throw new Told("scan");
   }
   if (notes.length > 100_000) throw new Told("long");
-  const r = await cf(c, "v1/chat/completions", JSON.stringify({
-    model: CF_MODEL,
+  const r = await cf(c, "chat", JSON.stringify({
     max_completion_tokens: 9000,
     messages: [{ role: "system", content: LESSONS + `\n- Reply with JSON only, in this shape: {"topics":[{"name":"","idea":"","ex":"","sol":"","questions":[{"q":"","a":""}]}]}` }, {
       role: "user",
@@ -184,8 +194,8 @@ const text = (v: unknown, n: number) => typeof v === "string" ? v.trim().slice(0
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   const key = Deno.env.get("ANTHROPIC_API_KEY")?.trim();
-  const free: Cf = { id: Deno.env.get("CLOUDFLARE_ACCOUNT_ID")?.trim() ?? "", key: Deno.env.get("CLOUDFLARE_API_TOKEN")?.trim() ?? "" };
-  const useCf = !key && /^[0-9a-f]{32}$/i.test(free.id) && !!free.key;
+  const free = key || req.method !== "GET" && req.method !== "POST" ? null : await getLink();
+  const useCf = !!free;
   if (req.method === "GET") return out(200, { on: !!key || useCf, by: key ? "claude" : useCf ? "cloudflare" : "" });
   if (req.method !== "POST") return out(405, { error: "bad" });
   if (req.headers.get("origin") !== SITE) return out(403, { error: "bad" });
@@ -244,7 +254,7 @@ Deno.serve(async (req) => {
     return out(500, { error: "bad" });
   }
 
-  if (useCf) {
+  if (free) {
     const img = (images as string[]).map((x) => ({ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } }));
     const chat: Msg[] = [{ role: "system", content: SYSTEM }, {
       role: "user",
