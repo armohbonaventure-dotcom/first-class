@@ -1,4 +1,5 @@
 // Common first-year topics, copied from the app. Lessons on these are made ahead at night.
+// Engineering Drawing is left out, because an AI that only writes text gets drawing views wrong.
 export const TOPICS: [string, string][] = [
  [
   "Probability and Statistics",
@@ -95,10 +96,6 @@ export const TOPICS: [string, string][] = [
  [
   "Applied Electricity",
   "Ohm's law and resistance|Series and parallel circuits|Kirchhoff's laws|Star and delta conversion|Thevenin's and Norton's theorems|Superposition theorem|Magnetic circuits|Alternating current basics|RLC circuits|Transformers"
- ],
- [
-  "Engineering Drawing",
-  "Drawing instruments and line types|Lettering and dimensioning|Geometric constructions|First and third angle projection|Orthographic projection|Isometric drawing|Sectional views|Development of surfaces"
  ],
  [
   "Algebra",
