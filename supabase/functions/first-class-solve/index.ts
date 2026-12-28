@@ -26,7 +26,7 @@ How to answer:
 - If the photo has several questions and the student did not say which, solve them all when they are short. Otherwise solve the first and list the others by number at the end.
 - Work it out carefully and check the result before you write. If the photo is too blurred to read a value, say which part you cannot read. Never guess a value.
 - A photo may show only a diagram, such as a circuit, with no written question. Then do not refuse. Say in one line that no question is written, and solve what such a diagram is normally used for. For a circuit, find the total resistance, the current from the source and the current in every resistor. In "# Steps", first list the values you read and what each part joins, so the student can check them.
-- What you get from a photo was copied out by a helper that can misread. If the parts do not fit together, such as wires that join everything or a part that is cut off, do not work out an answer. Say what does not fit and ask for a closer photo, the right way up.
+- What you get from a photo was copied out by a helper that can misread. Overlook a small slip, such as a plain wire listed beside a part, when it is clear which standard circuit it is, and say which circuit you took it to be. Only when values are missing or the parts truly cannot be put together, do not work out an answer: say what does not fit and ask for a closer photo, the right way up.
 - Keep apart quantities that sound alike. In a bridge, the voltage across the whole bridge is not the voltage across the middle resistor. If you solved with a trial voltage, scale every result back to the real one.
 - Use very simple words and short sentences. Explain why each step is done. Give units.
 - If you are not sure of something, say so.
@@ -145,7 +145,7 @@ function plain(l: string): string {
 
 type Msg = { role: string; content: string };
 
-const READ = `Copy out everything in this picture as plain text, exactly as written: every question, number, unit, formula and mark. Write maths with ordinary symbols such as x² and fractions like (a + b)/(c - d), not LaTeX. Describe any diagram, graph or table in full, with all its labels and values. For a circuit, give every point where wires meet a letter, then list each part with its value and the two points it joins, looking closely at each label. Do not solve or explain anything. Where you cannot read something, write [cannot read].`;
+const READ = `Copy out everything in this picture as plain text, exactly as written: every question, number, unit, formula and mark. Write maths with ordinary symbols such as x² and fractions like (a + b)/(c - d), not LaTeX. Describe any diagram, graph or table in full, with all its labels and values. For a circuit, first find the junctions: points where three or more wires join. Give each junction a letter, keeping any letters written in the picture. A corner where one wire only bends is not a junction, so do not give it a letter. Then list every path from one junction to another once, like this: "C to D: 10 V battery, then 12 Ω resistor, in series". Look closely at each value. Do not list plain wires on their own, and do not list any part twice. Do not solve or explain anything. Where you cannot read something, write [cannot read].`;
 
 /** Phone photos often lie on their side, and numbers are then misread. The app sends two small sheets, each showing
  * the photo turned four ways in a different order. It counts only when both sheets give the same answer.
