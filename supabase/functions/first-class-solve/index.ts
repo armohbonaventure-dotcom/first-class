@@ -221,21 +221,26 @@ async function cfLessons(c: Cf, course: string, pdf: string, images: string[], n
   }
   if (images.length) notes = (await cfRead(c, images)).join("\n\n");
   if (notes.length > 100_000) throw new Told("long");
+  const ask = async (effort: string, max: number, ms: number) => {
   const r = await cf(c, "chat", JSON.stringify({
-    reasoning_effort: "medium",
-    max_completion_tokens: 14000,
+    reasoning_effort: effort,
+    max_completion_tokens: max,
     messages: [{ role: "system", content: (topic ? TOPIC : LESSONS) + `\n- Reply with JSON only, in this shape: {"topics":[{"name":"","idea":"","ex":"","sol":"","questions":[{"q":"","a":""}]}]}` }, {
       role: "user",
       content: topic ? `Course: ${course || "not given"}\nTopic: ${topic}` : `<slides>\n${notes}\n</slides>\nCourse: ${course || "not given"}. Make study topics from these slides.`,
     }],
     response_format: { type: "json_schema", json_schema: { name: "lessons", strict: true, schema: SCHEMA } },
-  }));
+  }), AbortSignal.timeout(ms));
   const m = (await r.json()).choices?.[0]?.message?.content;
   let o = m;
   if (typeof m === "string") {
     try { o = JSON.parse(m.slice(m.indexOf("{"), m.lastIndexOf("}") + 1)); } catch { throw new Told("busy"); }
   }
   if (!Array.isArray(o?.topics)) throw new Told("busy");
+  return o;
+  };
+  // now and then the AI thinks for far too long about one topic, so it is stopped and asked for a quicker lesson
+  let o = topic ? await twice("topic", (last) => last ? ask("low", 6000, 50_000) : ask("medium", 9000, 70_000)) : await ask("medium", 14000, 110_000);
   if (!o.topics.length) return JSON.stringify(o);
   o = JSON.parse(JSON.stringify(o, (_, v) => typeof v === "string" ? v.split("\n").map((l) => plain(l).replace(/^# /, "")).join("\n") : v));
   // a wrong sum would be learned, so anything with one is left out
