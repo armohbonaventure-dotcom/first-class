@@ -78,12 +78,25 @@ async function getLink(): Promise<Cf | null> {
 }
 class Told extends Error {} // a reason the app can explain to the student
 
-async function cf(c: Cf, path: string, body: BodyInit): Promise<Response> {
+/** The free helper sometimes stalls. Give up early and try once more. */
+async function twice<T>(what: string, go: (last: boolean) => Promise<T>): Promise<T> {
+  try { return await go(false); } catch (e) {
+    if (e instanceof Told && e.message !== "busy") throw e;
+    console.error("trying again: " + what, String(e));
+  }
+  try { return await go(true); } catch (e) {
+    if (e instanceof Told) throw e;
+    console.error(what, String(e));
+    throw new Told("busy");
+  }
+}
+
+async function cf(c: Cf, path: string, body: BodyInit, signal = AbortSignal.timeout(110_000)): Promise<Response> {
   const r = await fetch(`${c.url}/${path}`, {
     method: "POST",
     headers: { authorization: "Bearer " + c.token },
     body,
-    signal: AbortSignal.timeout(140_000),
+    signal,
   });
   if (r.ok) return r;
   const t = (await r.text()).slice(0, 300);
@@ -121,7 +134,7 @@ function plain(l: string): string {
   }
   return l.replace(/\^\{([^{}]*)\}/g, (_, x) => raise(x) || `^(${x})`).replace(/\^([-+]?\d+)/g, (_, x) => raise(x))
     .replace(/_\{([^{}]*)\}/g, "_$1").replace(/\*\*(.+?)\*\*/g, "$1").replace(/`/g, "")
-    .replace(/^\s*#{1,6}\s+/, "# ").replace(/^\s*\*\s+/, "- ").replace(/^```\w*$/, "");
+    .replace(/^\s*#{1,6}\s+/, "# ").replace(/^\s*[*•]\s+/, "- ").replace(/^```\w*$/, "").trim();
 }
 
 type Msg = { role: string; content: string };
@@ -130,44 +143,60 @@ const READ = `Copy out everything in this picture as plain text, exactly as writ
 
 /** Read each photo into words, because the solving model cannot see pictures. */
 async function cfRead(c: Cf, images: string[]): Promise<string[]> {
-  return await Promise.all(images.map(async (x) => {
+  return await Promise.all(images.map((x) => twice("photo", async (last) => {
     const r = await (await cf(c, "see", JSON.stringify({
       messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } }, { type: "text", text: READ }] }],
       chat_template_kwargs: { enable_thinking: false },
       max_completion_tokens: 2500,
-    }))).json();
+    }), AbortSignal.timeout(last ? 40_000 : 20_000))).json();
     const t = r.choices?.[0]?.message?.content;
     if (typeof t !== "string" || !t.trim()) throw new Told("busy");
     return t.trim();
-  }));
+  })));
 }
 
 async function cfSolve(c: Cf, messages: Msg[], send: (s: string) => void) {
-  const r = await cf(c, "chat", JSON.stringify({ messages, stream: true, reasoning_effort: "medium", max_completion_tokens: 8000 }));
-  let buf = "", line = "", any = false, cut = false;
-  const eat = (raw: string) => {
-    if (!raw.startsWith("data:")) return;
-    const d = raw.slice(5).trim();
-    if (!d || d === "[DONE]") return;
-    let j;
-    try { j = JSON.parse(d); } catch { return; }
-    if (j.error || j.errors?.length) { console.error("cloudflare stream", d.slice(0, 300)); throw new Told("busy"); }
-    const x = j.choices?.[0];
-    if (x?.finish_reason === "length") cut = true;
-    // only the answer is shown, never the model's rough thinking
-    if (typeof x?.delta?.content !== "string") return;
-    line += x.delta.content;
-    for (let i; (i = line.indexOf("\n")) >= 0; line = line.slice(i + 1)) { send(plain(line.slice(0, i)) + "\n"); any = true; }
-  };
-  const t = new TextDecoder();
-  for await (const b of r.body!) {
-    buf += t.decode(b, { stream: true });
-    for (let i; (i = buf.indexOf("\n")) >= 0; buf = buf.slice(i + 1)) eat(buf.slice(0, i));
-  }
-  eat(buf);
-  if (line.trim()) { send(plain(line)); any = true; }
+  let any = false, cut = false;
+  await twice("answer", async () => {
+    const stop = new AbortController();
+    let timer = setTimeout(() => stop.abort(), 20_000);
+    const alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), 20_000); };
+    let buf = "", line = "";
+    const eat = (raw: string) => {
+      if (!raw.startsWith("data:")) return;
+      const d = raw.slice(5).trim();
+      if (!d || d === "[DONE]") return;
+      let j;
+      try { j = JSON.parse(d); } catch { return; }
+      if (j.error || j.errors?.length) { console.error("cloudflare stream", d.slice(0, 300)); throw new Told(any ? "bad" : "busy"); }
+      const x = j.choices?.[0];
+      if (x?.finish_reason === "length") cut = true;
+      // only the answer is shown, never the model's rough thinking
+      if (typeof x?.delta?.content !== "string") return;
+      line += x.delta.content;
+      for (let i; (i = line.indexOf("\n")) >= 0; line = line.slice(i + 1)) {
+        if (line.slice(0, i).trim()) any = true;
+        send(plain(line.slice(0, i)) + "\n");
+      }
+    };
+    try {
+      const r = await cf(c, "chat", JSON.stringify({ messages, stream: true, reasoning_effort: "medium", max_completion_tokens: 8000 }), stop.signal);
+      const t = new TextDecoder();
+      for await (const b of r.body!) {
+        alive();
+        buf += t.decode(b, { stream: true });
+        for (let i; (i = buf.indexOf("\n")) >= 0; buf = buf.slice(i + 1)) eat(buf.slice(0, i));
+      }
+      eat(buf);
+      if (line.trim()) { send(plain(line)); any = true; }
+      if (!any && !cut) throw new Told("busy");
+    } catch (e) {
+      // part of the answer is already on the screen, so starting again would repeat it
+      if (any) { console.error("answer cut", String(e)); throw new Told("bad"); }
+      throw e;
+    } finally { clearTimeout(timer); }
+  });
   if (cut) send("\n! This answer was too long and stopped early. Ask about one part at a time.");
-  else if (!any) throw new Told("busy");
 }
 
 async function cfLessons(c: Cf, course: string, pdf: string, images: string[], notes: string): Promise<string> {
