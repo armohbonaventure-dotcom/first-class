@@ -26,6 +26,7 @@ How to answer:
 - If the photo has several questions and the student did not say which, solve them all when they are short. Otherwise solve the first and list the others by number at the end.
 - Work it out carefully and check the result before you write. If the photo is too blurred to read a value, say which part you cannot read. Never guess a value.
 - A photo may show only a diagram, such as a circuit, with no written question. Then do not refuse. Say in one line that no question is written, and solve what such a diagram is normally used for. For a circuit, find the total resistance, the current from the source and the current in every resistor. In "# Steps", first list the values you read and what each part joins, so the student can check them.
+- What you get from a photo was copied out by a helper that can misread. If the parts do not fit together, such as wires that join everything or a part that is cut off, do not work out an answer. Say what does not fit and ask for a closer photo, the right way up.
 - Keep apart quantities that sound alike. In a bridge, the voltage across the whole bridge is not the voltage across the middle resistor. If you solved with a trial voltage, scale every result back to the real one.
 - Use very simple words and short sentences. Explain why each step is done. Give units.
 - If you are not sure of something, say so.
@@ -118,6 +119,7 @@ function plain(l: string): string {
   // a line that is only bold is really a heading
   l = l.replace(/^\s*\*\*([A-Za-z][A-Za-z ,'-]{1,50}):?\*\*:?\s*$/, "# $1");
   if (/[$\\]/.test(l)) {
+    l = l.replace(/\{\s*\\(?:rm|bf|it)\s+([^{}]*)\}/g, "$1").replace(/\\(?:rm|bf|it)(?![A-Za-z])\s*/g, "");
     l = l.replace(/\\(?:displaystyle|limits|big[lr]?|Big[lr]?)(?![A-Za-z])/g, "").replace(/\^\{\s*\\circ\s*\}|\^\\circ/g, "°")
       .replace(/\^\{([^{}\\]*)\}/g, (_, x) => raise(x) || `^(${x})`).replace(/_\{([^{}\\]*)\}/g, "_$1");
     l = l.replace(/\$\$?|\\[()[\]]/g, "").replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g, "$1");
@@ -146,7 +148,8 @@ type Msg = { role: string; content: string };
 const READ = `Copy out everything in this picture as plain text, exactly as written: every question, number, unit, formula and mark. Write maths with ordinary symbols such as x² and fractions like (a + b)/(c - d), not LaTeX. Describe any diagram, graph or table in full, with all its labels and values. For a circuit, give every point where wires meet a letter, then list each part with its value and the two points it joins, looking closely at each label. Do not solve or explain anything. Where you cannot read something, write [cannot read].`;
 
 /** Phone photos often lie on their side, and numbers are then misread. The app sends two small sheets, each showing
- * the photo turned four ways in a different order. It counts only when both sheets give the same answer. */
+ * the photo turned four ways in a different order. It counts only when both sheets give the same answer.
+ * Gives how far to turn it clockwise, or -1 when it is not sure. */
 const SHEETS = [[0, 90, 180, 270], [180, 0, 270, 90]];
 async function whichWay(c: Cf, sheets: string[]): Promise<number> {
   try {
@@ -161,10 +164,10 @@ async function whichWay(c: Cf, sheets: string[]): Promise<number> {
       return n ? SHEETS[i][+n[0] - 1] : -1;
     }));
     console.log("which way up:", got.join(" "));
-    return got[0] === got[1] && got[0] > 0 ? got[0] : 0;
+    return got[0] === got[1] ? got[0] : -1;
   } catch (e) {
     console.error("could not check which way is up", String(e));
-    return 0;
+    return -1;
   }
 }
 
@@ -361,7 +364,7 @@ Deno.serve(async (req) => {
             if (look.length === 2 && pics.length) {
               const deg = await whichWay(free, look);
               if (deg) {
-                // the app turns the photo and sends it again. Doing it here is too much work for the free server
+                // the app turns the photo, or asks the student when this is -1, and sends it again. Doing it here is too much work for the free server
                 send("\u0005" + deg + "\u0006\n\u0004");
                 clearInterval(beat);
                 try { c.close(); } catch { /* already closed */ }
