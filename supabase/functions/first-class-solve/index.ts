@@ -1,6 +1,7 @@
 // First Class solver. Students send a photo or a typed question and get the steps back.
 // Nobody signs in: the keys stay here as secrets, and daily limits keep the use down.
 // It runs on Cloudflare's free daily allowance. If a Claude key is ever added, Claude is used instead.
+import { wrongSum } from "./sums.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const SITE = Deno.env.get("FC_SITE") ?? "https://armohbonaventure-dotcom.github.io";
@@ -223,7 +224,16 @@ async function cfLessons(c: Cf, course: string, pdf: string, images: string[], n
     try { o = JSON.parse(m.slice(m.indexOf("{"), m.lastIndexOf("}") + 1)); } catch { throw new Told("busy"); }
   }
   if (!Array.isArray(o?.topics)) throw new Told("busy");
-  return JSON.stringify(o, (_, v) => typeof v === "string" ? v.split("\n").map((l) => plain(l).replace(/^# /, "")).join("\n") : v);
+  o = JSON.parse(JSON.stringify(o, (_, v) => typeof v === "string" ? v.split("\n").map((l) => plain(l).replace(/^# /, "")).join("\n") : v));
+  // a wrong sum would be learned, so anything with one is left out
+  const good = (...x: unknown[]) => { const w = x.map((y) => typeof y === "string" ? wrongSum(y) : "").find(Boolean); if (w) console.error("wrong sum left out:", w); return !w; };
+  o.topics = o.topics.filter((t: { idea?: string }) => good(t.idea));
+  for (const t of o.topics) {
+    if (!good(t.ex, t.sol)) t.ex = t.sol = "";
+    if (Array.isArray(t.questions)) t.questions = t.questions.filter((q: { q?: string; a?: string }) => good(q.q, q.a));
+  }
+  if (!o.topics.length) throw new Told("busy");
+  return JSON.stringify(o);
 }
 
 const hash = async (s: string) =>
@@ -325,7 +335,10 @@ Deno.serve(async (req) => {
             // the app keeps the question's words, so the student can practise it later
             if (seen.length && b.want === "q") send("\u0001" + seen.join("\n").replace(/[\u0000-\u0008]/g, "").slice(0, 1900) + "\u0002");
             if (seen.length) chat[1].content = seen.map((x, i) => `<photo number="${i + 1}">\n${x}\n</photo>\n`).join("") + chat[1].content;
-            await cfSolve(free, chat, (s) => { clearInterval(beat); send(s); });
+            let said = "";
+            await cfSolve(free, chat, (s) => { clearInterval(beat); said += s; send(s); });
+            const w = wrongSum(said);
+            if (w) send("\n! Work this line out again on your calculator, because it does not add up: " + w);
           }
           send("\n\u0004");
         } catch (e) {
