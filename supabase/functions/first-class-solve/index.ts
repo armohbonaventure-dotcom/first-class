@@ -2,6 +2,7 @@
 // Nobody signs in: the keys stay here as secrets, and daily limits keep the use down.
 // It runs on Cloudflare's free daily allowance. If a Claude key is ever added, Claude is used instead.
 import { wrongSum } from "./sums.ts";
+import jpeg from "npm:jpeg-js@0.4.4";
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const SITE = Deno.env.get("FC_SITE") ?? "https://armohbonaventure-dotcom.github.io";
@@ -25,6 +26,8 @@ const SYSTEM = `You are the tutor inside First Class, a study app for first-year
 How to answer:
 - If the photo has several questions and the student did not say which, solve them all when they are short. Otherwise solve the first and list the others by number at the end.
 - Work it out carefully and check the result before you write. If the photo is too blurred to read a value, say which part you cannot read. Never guess a value.
+- A photo may show only a diagram, such as a circuit, with no written question. Then do not refuse. Say in one line that no question is written, and solve what such a diagram is normally used for. For a circuit, find the total resistance, the current from the source and the current in every resistor. In "# Steps", first list the values you read and what each part joins, so the student can check them.
+- Keep apart quantities that sound alike. In a bridge, the voltage across the whole bridge is not the voltage across the middle resistor. If you solved with a trial voltage, scale every result back to the real one.
 - Use very simple words and short sentences. Explain why each step is done. Give units.
 - If you are not sure of something, say so.
 - Only help with study questions. For anything else, say in one line that you can only help with studying.
@@ -141,7 +144,47 @@ function plain(l: string): string {
 
 type Msg = { role: string; content: string };
 
-const READ = `Copy out everything in this picture as plain text, exactly as written: every question, number, unit, formula and mark. Write maths with ordinary symbols such as x² and fractions like (a + b)/(c - d), not LaTeX. Describe any diagram, graph or table in full, with all its labels and values. Do not solve or explain anything. Where you cannot read something, write [cannot read].`;
+const READ = `Copy out everything in this picture as plain text, exactly as written: every question, number, unit, formula and mark. Write maths with ordinary symbols such as x² and fractions like (a + b)/(c - d), not LaTeX. Describe any diagram, graph or table in full, with all its labels and values. For a circuit, give every point where wires meet a letter, then list each part with its value and the two points it joins, looking closely at each label. Do not solve or explain anything. Where you cannot read something, write [cannot read].`;
+
+/** Phone photos often lie on their side, and numbers are then misread. Ask which way is up, and turn the photo.
+ * Gives the photo and how far it was turned clockwise. */
+async function upright(c: Cf, image: string): Promise<{ image: string; deg: number }> {
+  const top = async (x: string) => {
+    const r = await (await cf(c, "see", JSON.stringify({
+      messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } }, { type: "text", text: "Look at the letters and numbers written in this picture. When the picture is turned so that they read normally, which edge of the picture as you see it now becomes the top? Answer with one word: TOP if they already read normally, BOTTOM if they are upside down, LEFT if their tops point to the left edge, or RIGHT if their tops point to the right edge." }] }],
+      chat_template_kwargs: { enable_thinking: false },
+      max_completion_tokens: 8,
+    }), AbortSignal.timeout(9_000))).json();
+    return String(r.choices?.[0]?.message?.content ?? "").toUpperCase().match(/TOP|BOTTOM|LEFT|RIGHT/)?.[0] ?? "TOP";
+  };
+  try {
+    const at = await top(image), deg = { LEFT: 90, BOTTOM: 180, RIGHT: 270 }[at] ?? 0;
+    if (!deg) return { image, deg };
+    const turned = turn(image, deg);
+    // only keep it when it now looks right
+    const now = await top(turned);
+    console.log("photo top was", at, "and is now", now);
+    return now === "TOP" ? { image: turned, deg } : { image, deg: 0 };
+  } catch (e) {
+    console.error("could not check which way is up", String(e));
+    return { image, deg: 0 };
+  }
+}
+
+function turn(image: string, deg: number): string {
+  const p = jpeg.decode(Uint8Array.from(atob(image), (x) => x.charCodeAt(0)), { useTArray: true, maxResolutionInMP: 6, maxMemoryUsageInMB: 100 });
+  const w = p.width, h = p.height, W = deg === 180 ? w : h, H = deg === 180 ? h : w;
+  const a = new Uint32Array(p.data.buffer, p.data.byteOffset, w * h), b = new Uint32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      b[deg === 90 ? x * W + h - 1 - y : deg === 270 ? (w - 1 - x) * W + y : (h - 1 - y) * W + w - 1 - x] = a[y * w + x];
+    }
+  }
+  const j = jpeg.encode({ width: W, height: H, data: new Uint8Array(b.buffer) }, 82).data;
+  let s = "";
+  for (let i = 0; i < j.length; i += 8192) s += String.fromCharCode(...j.subarray(i, i + 8192));
+  return btoa(s);
+}
 
 /** Read each photo into words, because the solving model cannot see pictures. */
 async function cfRead(c: Cf, images: string[]): Promise<string[]> {
@@ -331,7 +374,14 @@ Deno.serve(async (req) => {
         try {
           if (lessons) send(await cfLessons(free, course, pdf, images as string[], notes));
           else {
-            const seen = await cfRead(free, images as string[]);
+            let pics = images as string[];
+            if (b.turn === true && pics.length) {
+              const up = await Promise.all(pics.map((x) => upright(free, x)));
+              pics = up.map((x) => x.image);
+              // the app turns its own copy of the photo too
+              if (up.some((x) => x.deg)) send("\u0005" + up.map((x) => x.deg).join(",") + "\u0006");
+            }
+            const seen = await cfRead(free, pics);
             // the app keeps the question's words, so the student can practise it later
             if (seen.length && b.want === "q") send("\u0001" + seen.join("\n").replace(/[\u0000-\u0008]/g, "").slice(0, 1900) + "\u0002");
             if (seen.length) chat[1].content = seen.map((x, i) => `<photo number="${i + 1}">\n${x}\n</photo>\n`).join("") + chat[1].content;
