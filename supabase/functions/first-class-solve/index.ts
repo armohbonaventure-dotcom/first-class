@@ -45,7 +45,8 @@ const LESSONS = `You turn a student's lecture slides into short study topics for
 - Make 2 to 6 topics, fewer if the slides are short. If the material has nothing to study, return an empty list.
 - name: at most 60 characters.
 - idea: the main point in very simple words and short sentences, at most 550 characters.
-- ex: one worked problem or question to try, at most 350 characters. sol: its solution, step by step, at most 550 characters. Check that it is right.
+- ex: one worked problem or question to try, at most 350 characters. sol: its solution, step by step, at most 550 characters.
+- Work out every number twice before you write it. If the slides give an answer and yours is different, find your mistake and fix it. Never write that the slide rounded or is wrong.
 - questions: 3 or 4 for each topic, in the style of an exam. q at most 300 characters, a at most 400.
 - Plain text only, with ordinary maths symbols such as x², √ and ×. No Markdown and no LaTeX.`;
 
@@ -208,8 +209,8 @@ async function cfLessons(c: Cf, course: string, pdf: string, images: string[], n
   if (images.length) notes = (await cfRead(c, images)).join("\n\n");
   if (notes.length > 100_000) throw new Told("long");
   const r = await cf(c, "chat", JSON.stringify({
-    reasoning_effort: "low",
-    max_completion_tokens: 9000,
+    reasoning_effort: "medium",
+    max_completion_tokens: 14000,
     messages: [{ role: "system", content: LESSONS + `\n- Reply with JSON only, in this shape: {"topics":[{"name":"","idea":"","ex":"","sol":"","questions":[{"q":"","a":""}]}]}` }, {
       role: "user",
       content: `<slides>\n${notes}\n</slides>\nCourse: ${course || "not given"}. Make study topics from these slides.`,
