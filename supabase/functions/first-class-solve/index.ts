@@ -1,5 +1,6 @@
 // First Class solver. Students send a photo or a typed question and get the steps back.
-// Nobody signs in: the Claude key stays here as a secret, and daily limits keep the cost down.
+// Nobody signs in: the keys stay here as secrets, and daily limits keep the use down.
+// It runs on Cloudflare's free daily allowance. If a Claude key is ever added, Claude is used instead.
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const SITE = Deno.env.get("FC_SITE") ?? "https://armohbonaventure-dotcom.github.io";
@@ -59,6 +60,110 @@ const SCHEMA = obj({
   },
 });
 
+const CF_MODEL = "@cf/google/gemma-4-26b-a4b-it";
+type Cf = { id: string; key: string };
+class Told extends Error {} // a reason the app can explain to the student
+
+async function cf(c: Cf, path: string, body: BodyInit): Promise<Response> {
+  const r = await fetch(`${Deno.env.get("FC_CF_URL") ?? "https://api.cloudflare.com"}/client/v4/accounts/${c.id}/ai/${path}`, {
+    method: "POST",
+    headers: { authorization: "Bearer " + c.key, ...(typeof body === "string" ? { "content-type": "application/json" } : {}) },
+    body,
+    signal: AbortSignal.timeout(140_000),
+  });
+  if (r.ok) return r;
+  const t = (await r.text()).slice(0, 300);
+  console.error(`cloudflare ${path.split("/")[0]} ${r.status} ${t}`);
+  // 3036 means the free allowance for today is used up. Other 429s mean it is busy
+  if (/\b3036\b|daily free allocation/.test(t)) throw new Told("all");
+  throw new Told(r.status === 429 || r.status >= 500 ? "busy" : "bad");
+}
+
+/** This model likes Markdown and LaTeX, which the app does not show. Turn a line into plain text. */
+function plain(l: string): string {
+  if (/[$\\]/.test(l)) {
+    l = l.replace(/\$\$?|\\[()[\]]/g, "").replace(/\\(?:text|mathrm|mathbf|mathit|operatorname)\{([^{}]*)\}/g, "$1");
+    for (let i = 0; i < 4; i++) {
+      l = l.replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => {
+        const w = (x: string) => /^[\w.]+$/.test(x.trim()) ? x.trim() : `(${x.trim()})`;
+        return w(a) + "/" + w(b);
+      }).replace(/\\sqrt\{([^{}]*)\}/g, "√($1)");
+    }
+    const sym: Record<string, string> = {
+      times: "×", cdot: "·", div: "÷", pm: "±", leq: "≤", le: "≤", geq: "≥", ge: "≥", neq: "≠", ne: "≠", approx: "≈",
+      infty: "∞", pi: "π", theta: "θ", alpha: "α", beta: "β", gamma: "γ", delta: "δ", Delta: "Δ", lambda: "λ", mu: "μ",
+      rho: "ρ", sigma: "σ", omega: "ω", Omega: "Ω", phi: "φ", epsilon: "ε", eta: "η", int: "∫", sum: "Σ", partial: "∂",
+      to: "→", rightarrow: "→", Rightarrow: "⇒", implies: "⇒", therefore: "∴", degree: "°", circ: "°", in: "∈", cup: "∪",
+      cap: "∩", subset: "⊂", ldots: "...", dots: "...", quad: " ", left: "", right: "",
+    };
+    l = l.replace(/\\([A-Za-z]+)/g, (_, n) => sym[n] ?? n).replace(/\\[,;:! ]/g, " ").replace(/\^°/g, "°");
+  }
+  const up: Record<string, string> = { "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹", "-": "⁻", "+": "⁺", n: "ⁿ" };
+  return l.replace(/\^\{([^{}]*)\}/g, (_, x) => [...x].every((y) => up[y]) ? [...x].map((y) => up[y]).join("") : `^(${x})`)
+    .replace(/_\{([^{}]*)\}/g, "_$1").replace(/\*\*(.+?)\*\*/g, "$1").replace(/`/g, "")
+    .replace(/^\s*#{1,6}\s+/, "# ").replace(/^\s*\*\s+/, "- ").replace(/^```\w*$/, "");
+}
+
+type Msg = { role: string; content: unknown };
+async function cfSolve(c: Cf, messages: Msg[], send: (s: string) => void) {
+  const r = await cf(c, "v1/chat/completions", JSON.stringify({ model: CF_MODEL, messages, stream: true, max_completion_tokens: 8000 }));
+  let buf = "", line = "", any = false, cut = false;
+  const eat = (raw: string) => {
+    if (!raw.startsWith("data:")) return;
+    const d = raw.slice(5).trim();
+    if (!d || d === "[DONE]") return;
+    let j;
+    try { j = JSON.parse(d); } catch { return; }
+    if (j.error || j.errors?.length) { console.error("cloudflare stream", d.slice(0, 300)); throw new Told("busy"); }
+    const x = j.choices?.[0];
+    if (x?.finish_reason === "length") cut = true;
+    // only the answer is shown, never the model's rough thinking
+    if (typeof x?.delta?.content !== "string") return;
+    line += x.delta.content;
+    for (let i; (i = line.indexOf("\n")) >= 0; line = line.slice(i + 1)) { send(plain(line.slice(0, i)) + "\n"); any = true; }
+  };
+  const t = new TextDecoder();
+  for await (const b of r.body!) {
+    buf += t.decode(b, { stream: true });
+    for (let i; (i = buf.indexOf("\n")) >= 0; buf = buf.slice(i + 1)) eat(buf.slice(0, i));
+  }
+  eat(buf);
+  if (line.trim()) { send(plain(line)); any = true; }
+  if (cut) send("\n! This answer was too long and stopped early. Ask about one part at a time.");
+  else if (!any) throw new Told("busy");
+}
+
+async function cfLessons(c: Cf, course: string, pdf: string, images: string[], notes: string): Promise<string> {
+  if (pdf) {
+    const f = new FormData();
+    f.append("files", new Blob([Uint8Array.from(atob(pdf), (x) => x.charCodeAt(0))], { type: "application/pdf" }), "slides.pdf");
+    const j = await (await cf(c, "tomarkdown", f)).json();
+    const x = (Array.isArray(j.result) ? j.result : [j.result])[0];
+    if (x?.format !== "error" && typeof x?.data === "string") notes = x.data.trim();
+    if (notes.replace(/[^\p{L}]/gu, "").length < 80) throw new Told("scan");
+  }
+  if (notes.length > 100_000) throw new Told("long");
+  const r = await cf(c, "v1/chat/completions", JSON.stringify({
+    model: CF_MODEL,
+    max_completion_tokens: 9000,
+    messages: [{ role: "system", content: LESSONS + `\n- Reply with JSON only, in this shape: {"topics":[{"name":"","idea":"","ex":"","sol":"","questions":[{"q":"","a":""}]}]}` }, {
+      role: "user",
+      content: [
+        ...images.map((x) => ({ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } })),
+        { type: "text", text: (notes ? `<slides>\n${notes}\n</slides>\n` : "") + `Course: ${course || "not given"}. Make study topics from these slides.` },
+      ],
+    }],
+    response_format: { type: "json_schema", json_schema: { name: "lessons", strict: true, schema: SCHEMA } },
+  }));
+  const m = (await r.json()).choices?.[0]?.message?.content;
+  let o = m;
+  if (typeof m === "string") {
+    try { o = JSON.parse(m.slice(m.indexOf("{"), m.lastIndexOf("}") + 1)); } catch { throw new Told("busy"); }
+  }
+  if (!Array.isArray(o?.topics)) throw new Told("busy");
+  return JSON.stringify(o, (_, v) => typeof v === "string" ? v.split("\n").map(plain).join("\n") : v);
+}
+
 const hash = async (s: string) =>
   [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))]
     .slice(0, 16).map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -78,11 +183,13 @@ const text = (v: unknown, n: number) => typeof v === "string" ? v.trim().slice(0
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
-  const key = Deno.env.get("ANTHROPIC_API_KEY");
-  if (req.method === "GET") return out(200, { on: !!key });
+  const key = Deno.env.get("ANTHROPIC_API_KEY")?.trim();
+  const free: Cf = { id: Deno.env.get("CLOUDFLARE_ACCOUNT_ID")?.trim() ?? "", key: Deno.env.get("CLOUDFLARE_API_TOKEN")?.trim() ?? "" };
+  const useCf = !key && /^[0-9a-f]{32}$/i.test(free.id) && !!free.key;
+  if (req.method === "GET") return out(200, { on: !!key || useCf, by: key ? "claude" : useCf ? "cloudflare" : "" });
   if (req.method !== "POST") return out(405, { error: "bad" });
   if (req.headers.get("origin") !== SITE) return out(403, { error: "bad" });
-  if (!key) return out(503, { error: "off" });
+  if (!key && !useCf) return out(503, { error: "off" });
   if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) return out(413, { error: "big" });
 
   let b: Record<string, unknown>;
@@ -104,7 +211,7 @@ Deno.serve(async (req) => {
   const past = (Array.isArray(b.past) ? b.past.slice(-4) : [])
     .map((x) => ({ q: text(x?.q, 2000), a: text(x?.a, 12000) })).filter((x) => x.q && x.a);
 
-  const client = new Anthropic({ apiKey: key });
+  const client = new Anthropic({ apiKey: key || "none" });
   const model = "claude-opus-5-6";
   const slides: Anthropic.Beta.BetaMessageParam[] = [{
     role: "user",
@@ -123,8 +230,10 @@ Deno.serve(async (req) => {
     let t = await take(d, a);
     if (t !== "ok") return out(429, { error: t });
     if (lessons) {
-      const n = await client.beta.messages.countTokens({ model, system: LESSONS, messages: slides });
-      if (n.input_tokens > SLIDES_TOKENS) return out(413, { error: "long" });
+      if (key) {
+        const n = await client.beta.messages.countTokens({ model, system: LESSONS, messages: slides });
+        if (n.input_tokens > SLIDES_TOKENS) return out(413, { error: "long" });
+      } else if (notes.length > 100_000) return out(413, { error: "long" });
       for (let i = 1; i < SLIDES_COST; i++) {
         t = await take(d, a);
         if (t !== "ok") return out(429, { error: t });
@@ -133,6 +242,33 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error(e instanceof Anthropic.APIError ? `claude ${e.status} ${e.name}` : e);
     return out(500, { error: "bad" });
+  }
+
+  if (useCf) {
+    const img = (images as string[]).map((x) => ({ type: "image_url", image_url: { url: "data:image/jpeg;base64," + x } }));
+    const chat: Msg[] = [{ role: "system", content: SYSTEM }, {
+      role: "user",
+      content: [...img, { type: "text", text: (course ? `Course: ${course}.\n` : "") + ((past.length ? past[0].q : q) || "Solve the question in this photo and teach me how.") }],
+    }];
+    past.forEach((x, i) => chat.push({ role: "assistant", content: x.a }, { role: "user", content: past[i + 1]?.q ?? (q || "Explain that again in simpler words.") }));
+    const enc = new TextEncoder();
+    return new Response(new ReadableStream<Uint8Array>({
+      async start(c) {
+        const send = (s: string) => { try { c.enqueue(enc.encode(s)); } catch { /* the student left */ } };
+        send("\n");
+        const beat = setInterval(() => send("\n"), 10_000);
+        try {
+          if (lessons) send(await cfLessons(free, course, pdf, images as string[], notes));
+          else await cfSolve(free, chat, (s) => { clearInterval(beat); send(s); });
+          send("\n\u0004");
+        } catch (e) {
+          if (!(e instanceof Told)) console.error(e);
+          send("\n\u0018" + (e instanceof Told ? e.message : "bad"));
+        }
+        clearInterval(beat);
+        try { c.close(); } catch { /* already closed */ }
+      },
+    }), { headers: { ...cors, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
   }
 
   const pics: Anthropic.Beta.BetaContentBlockParam[] = images.map((data) => ({
