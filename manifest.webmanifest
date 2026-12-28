@@ -4,7 +4,7 @@
  "start_url": "./index.html",
  "scope": "./",
  "display": "standalone",
- "description": "Study, practise and sit mock exams for your eight courses.",
+ "description": "Study, practise and sit mock exams for your courses.",
  "shortcuts": [
   {
    "name": "Practise",
