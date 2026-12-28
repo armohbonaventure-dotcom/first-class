@@ -195,48 +195,21 @@ async function cfRead(c: Cf, images: string[]): Promise<string[]> {
   })));
 }
 
+/** The answer comes back in one piece. Word by word took far more work here, and students who solve at the same time
+ * share one small allowance of it on the free server, so several long answers together were cut off. */
 async function cfSolve(c: Cf, messages: Msg[], send: (s: string) => void) {
-  let any = false, cut = false;
-  await twice("answer", async () => {
-    const stop = new AbortController();
-    let timer = setTimeout(() => stop.abort(), 20_000);
-    const alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), 20_000); };
-    let buf = "", line = "";
-    const eat = (raw: string) => {
-      if (!raw.startsWith("data:")) return;
-      const d = raw.slice(5).trim();
-      if (!d || d === "[DONE]") return;
-      let j;
-      try { j = JSON.parse(d); } catch { return; }
-      if (j.error || j.errors?.length) { console.error("cloudflare stream", d.slice(0, 300)); throw new Told(any ? "bad" : "busy"); }
-      const x = j.choices?.[0];
-      if (x?.finish_reason === "length") cut = true;
-      // only the answer is shown, never the model's rough thinking
-      if (typeof x?.delta?.content !== "string") return;
-      line += x.delta.content;
-      for (let i; (i = line.indexOf("\n")) >= 0; line = line.slice(i + 1)) {
-        if (line.slice(0, i).trim()) any = true;
-        send(plain(line.slice(0, i)) + "\n");
-      }
-    };
-    try {
-      const r = await cf(c, "chat", JSON.stringify({ messages, stream: true, reasoning_effort: "medium", max_completion_tokens: 8000 }), stop.signal);
-      const t = new TextDecoder();
-      for await (const b of r.body!) {
-        alive();
-        buf += t.decode(b, { stream: true });
-        for (let i; (i = buf.indexOf("\n")) >= 0; buf = buf.slice(i + 1)) eat(buf.slice(0, i));
-      }
-      eat(buf);
-      if (line.trim()) { send(plain(line)); any = true; }
-      if (!any && !cut) throw new Told("busy");
-    } catch (e) {
-      // part of the answer is already on the screen, so starting again would repeat it
-      if (any) { console.error("answer cut", String(e)); throw new Told("bad"); }
-      throw e;
-    } finally { clearTimeout(timer); }
+  const began = Date.now();
+  const x = await twice("answer", async (last) => {
+    // the server allows about 150 seconds in all, so a late failure is not tried again
+    const left = 125_000 - (Date.now() - began);
+    if (last && left < 40_000) throw new Told("busy");
+    const r = await (await cf(c, "chat", JSON.stringify({ messages, reasoning_effort: "medium", max_completion_tokens: 8000 }), AbortSignal.timeout(Math.min(left, 110_000)))).json();
+    const x = r.choices?.[0];
+    if (!x?.message?.content?.trim() && x?.finish_reason !== "length") throw new Told("busy");
+    return x;
   });
-  if (cut) send("\n! This answer was too long and stopped early. Ask about one part at a time.");
+  send((x.message?.content ?? "").trim().split("\n").map(plain).join("\n"));
+  if (x.finish_reason === "length") send("\n! This answer was too long and stopped early. Ask about one part at a time.");
 }
 
 async function cfLessons(c: Cf, course: string, pdf: string, images: string[], notes: string, topic = ""): Promise<string> {
