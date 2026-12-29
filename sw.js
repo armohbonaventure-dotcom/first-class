@@ -1,5 +1,5 @@
 // Keeps First Class working without internet.
-const V='fc-2e67e2e1',A=["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "onest-latin-ext.woff2", "onest-latin.woff2", "look/alg-t.webp", "look/ele-t.webp", "look/org-t.webp", "look/ino-t.webp", "look/par-t.webp", "look/ai-t.webp", "look/com-t.webp", "look/td-t.webp", "look/own-t.webp", "look/hall-t.webp", "look/ready-t.webp", "look/done-t.webp", "look/hall-w.webp", "look/page-w.webp"];
+const V='fc-457f8a7f',A=["./", "index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "onest-latin-ext.woff2", "onest-latin.woff2", "look/alg-t.webp", "look/ele-t.webp", "look/org-t.webp", "look/ino-t.webp", "look/par-t.webp", "look/ai-t.webp", "look/com-t.webp", "look/td-t.webp", "look/own-t.webp", "look/hall-t.webp", "look/ready-t.webp", "look/done-t.webp", "look/hall-w.webp", "look/page-w.webp"];
 // 'reload' skips the browser's own short-term copy, so an old page is never saved as the new one
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('fc-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
