@@ -2,6 +2,12 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>First Class</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex">
+<script>/* one link: a new visitor sees the welcome page first. Someone who has started, an installed app or a shared lesson link opens the app */
+(function(){try{var L=localStorage,k=0;for(var i=0;i<L.length;i++)if(/^(study|fc)-/.test(L.key(i)))k=1;
+if(!k&&!location.hash&&!location.search&&!navigator.standalone&&!matchMedia('(display-mode:standalone),(display-mode:fullscreen),(display-mode:minimal-ui)').matches&&!/\/welcome\.html/.test(document.referrer)){document.documentElement.hidden=true;try{stop()}catch(e){}location.replace('welcome.html');return}
+L.setItem('fc-in','1')}catch(e){}})()</script>
+<meta name="description" content="A free study app for university students. Short lessons, practice questions, mock exams and a study plan. No sign-up.">
+<meta property="og:title" content="First Class, the free study app"><meta property="og:description" content="Short lessons, practice questions, mock exams and a study plan. No sign-up."><meta property="og:image" content="https://armohbonaventure-dotcom.github.io/first-class/look/share.jpg">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="First Class"><meta name="theme-color" content="#0e0b08">
 
