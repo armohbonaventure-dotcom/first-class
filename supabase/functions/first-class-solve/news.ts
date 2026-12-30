@@ -1,6 +1,7 @@
 // One good story a day for each field of study.
 // Phys.org and Medical Xpress let other sites show their headlines free, unchanged, with a credit and a link.
-// The Conversation shares its work under Creative Commons, with a credit and a link. No pictures are taken from either.
+// The Conversation shares its work under Creative Commons, with a credit and a link. Its full articles open inside the app, unchanged, with the
+// writers' names and its view counter. No pictures are taken from either.
 // Phys.org asks automatic readers not to use its search feeds, so only the ordinary subject feeds are here.
 const P = (x: string) => `https://phys.org/rss-feed/${x}/`, M = (x: string) => `https://medicalxpress.com/rss-feed/${x}/`;
 const C = (x: string) => `https://theconversation.com/topics/${x}/articles.atom`, A = (x: string) => `https://theconversation.com/africa/${x}/articles.atom`;
@@ -35,11 +36,17 @@ export const FIELDS: Record<string, [string, string[], RegExp]> = {
 };
 /** left out when the AI cannot choose */
 const SAD = /murder|kill|dead|death|die[sd]?\b|\bwar\b|rape|abus|attack|terror|trump|election|suicid|shoot/i;
-export type Story = { t: string; u: string; s: string; d: string; x?: string };
+export type Story = { t: string; u: string; s: string; d: string; x?: string; by?: string; b?: string };
 const HOSTS: Record<string, string> = { "phys.org": "Phys.org", "medicalxpress.com": "Medical Xpress", "theconversation.com": "The Conversation" };
 const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const once = (s: string) => s.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi, (_, d, h, n) => n ? NAMED[n.toLowerCase()] : String.fromCodePoint(Math.min(0x10ffff, d ? +d : parseInt(h, 16))));
 const words = (s: string) => once(once(s.replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, "")).replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+/** The whole article, only when it is in English and has both its writers and its view counter. Pictures are left out because their owners differ. */
+function full(i: string): { by?: string; b?: string } {
+  const b = once(/<content[^>]*>([\s\S]*?)<\/content>/.exec(i)?.[1] ?? "").replace(/<figure[\s\S]*?<\/figure>/g, (f) => /<iframe/.test(f) ? "<iframe></iframe>" : "").trim();
+  const by = [...i.matchAll(/<name>([\s\S]*?)<\/name>/g)].map((m) => words(m[1])).join("; ");
+  return by && by.length <= 900 && b.length > 1500 && b.length <= 60000 && /counter\.theconversation\.com\/content\/\d+\/count/.test(b) && (b.match(/\b(the|of|and|is|to)\b/g) ?? []).length >= 30 ? { by, b } : {};
+}
 /** Reads a feed. The headline, the summary and the link are kept exactly as the news site wrote them. */
 export function read(xml: string): Story[] {
   const o: Story[] = [];
@@ -49,7 +56,7 @@ export function read(xml: string): Story[] {
     let h = "";
     try { const l = new URL(u); if (l.protocol === "https:") h = HOSTS[l.hostname.replace(/^www\./, "")] ?? ""; } catch { /* not a link */ }
     const t = tag("title"), x = tag("description") || tag("summary");
-    if (h && t && t.length <= 220 && u.length <= 400 && !isNaN(+at) && +at < Date.now() + 864e5) o.push({ t, u, s: h, d: at.toISOString().slice(0, 10), ...(x && x.length <= 700 ? { x } : {}) });
+    if (h && t && t.length <= 220 && u.length <= 400 && !isNaN(+at) && +at < Date.now() + 864e5) o.push({ t, u, s: h, d: at.toISOString().slice(0, 10), ...(x && x.length <= 700 ? { x } : {}), ...(h === "The Conversation" ? full(i) : {}) });
   }
   return o;
 }
@@ -63,6 +70,9 @@ export async function best(field: string, seen: string[], get: (u: string) => Pr
   for (const f of feeds) { for (const s of (await get(f)).slice(0, 12)) if (!old.has(s.u)) { old.add(s.u); all.push(s); } }
   const days = (n: number) => all.filter((s) => Date.now() - Date.parse(s.d) < n * 864e5);
   let l = days(10); if (l.length < 4) l = days(45); if (!l.length) l = days(200);
+  // stories that open in full inside the app come first
+  const inside = days(45).filter((s) => s.b);
+  if (inside.length >= 3) l = inside;
   l = l.sort((a, b) => b.d.localeCompare(a.d)).slice(0, 14);
   if (!l.length) return null;
   if (ask) {

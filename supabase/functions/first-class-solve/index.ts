@@ -419,7 +419,7 @@ async function news(): Promise<string> {
   });
   for (const { field, seen } of need) {
     const s = await best(field, seen, get, ask);
-    if (s) await db("fc_news_put", { field, v: s });
+    if (s) { const { b, ...v } = s; await db("fc_news_put", { field, v, body: b ?? null }); }
     did.push(field + (s ? "" : " none"));
   }
   return did.join(", ");
