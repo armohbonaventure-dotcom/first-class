@@ -1,4 +1,4 @@
-// Common topics, copied from the app. Lessons on these are made ahead at night.
+// Common first-year topics, copied from the app. Lessons on these are made ahead at night.
 // Engineering Drawing is left out, because an AI that only writes text gets drawing views wrong.
 export const TOPICS: [string, string][] = [
  [
@@ -104,45 +104,5 @@ export const TOPICS: [string, string][] = [
  [
   "Communication Skills",
   "Parts of speech|Subject and verb agreement|Punctuation|Common errors in English|Paragraph writing|Essay writing|Note taking|Formal letters|Report writing|Referencing and plagiarism"
- ],
- [
-  "Organic Chemistry",
-  "Functional groups and naming|Isomerism|Alkanes, alkenes and alkynes|Aromatic compounds and benzene|Alkyl halides, substitution and elimination|Alcohols, phenols and ethers|Aldehydes and ketones|Carboxylic acids and esters|Amines|Polymers"
- ],
- [
-  "General and Physical Chemistry",
-  "Mole concept and stoichiometry|Gas laws|Thermochemistry and enthalpy|Entropy and Gibbs energy|Chemical equilibrium|Acids, bases and pH|Reaction rates and order|Electrochemistry|Phase diagrams|Colligative properties"
- ],
- [
-  "Chemical Process Principles",
-  "Units and unit conversion|Process variables and flow rates|Material balance on a single unit|Material balance on multiple units|Recycle, bypass and purge|Balances with chemical reaction|Combustion calculations|Ideal and real gases|Energy balance without reaction|Energy balance with reaction"
- ],
- [
-  "Heat Transfer",
-  "Conduction and Fourier's law|Conduction through composite walls|Convection and heat transfer coefficients|Forced and natural convection|Radiation|Overall heat transfer coefficient|Heat exchangers and LMTD|Effectiveness and NTU method|Boiling and condensation"
- ],
- [
-  "Mass Transfer",
-  "Diffusion and Fick's law|Mass transfer coefficients|Vapour and liquid equilibrium|Distillation|McCabe-Thiele method|Gas absorption|Liquid extraction|Drying|Adsorption|Humidification"
- ],
- [
-  "Chemical Reaction Engineering",
-  "Rate laws and reaction order|Batch reactors|Continuous stirred tank reactors|Plug flow reactors|Conversion and reactor sizing|Reactors in series|Multiple reactions and selectivity|Effect of temperature and the Arrhenius equation|Catalysts and catalytic reactions"
- ],
- [
-  "Process Control",
-  "Open loop and closed loop control|Laplace transforms for control|Transfer functions|First order systems|Second order systems|Block diagrams|PID controllers|Stability|Sensors and measuring instruments"
- ],
- [
-  "Petroleum Refining and Petrochemicals",
-  "Origin and composition of crude oil|Crude oil properties and API gravity|Atmospheric and vacuum distillation|Catalytic cracking|Catalytic reforming|Hydrotreating|Alkylation and isomerisation|Natural gas processing|Steam cracking to olefins|Common petrochemicals and their uses"
- ],
- [
-  "Numerical Methods",
-  "Errors and rounding|Bisection method|Newton-Raphson method|Gauss elimination|Gauss-Seidel iteration|Interpolation|Trapezium and Simpson's rules|Euler's method|Runge-Kutta methods"
- ],
- [
-  "Technical Writing",
-  "Planning a report|Parts of a technical report|Writing clear paragraphs|Tables and figures|Writing an abstract|Citing and referencing|Avoiding plagiarism|Oral presentations"
  ]
 ];
