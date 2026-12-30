@@ -447,6 +447,14 @@ Deno.serve(async (req) => {
   const images = Array.isArray(b.images) ? b.images.slice(0, outline ? 4 : lessons ? 8 : 3) : [];
   const pdf = lessons && !outline && typeof b.pdf === "string" ? b.pdf : "", notes = lessons ? text(b.notes, 200_000) : "";
   if (pdf && !/^JVBER[A-Za-z0-9+/=]+$/.test(pdf)) return out(400, { error: "bad" });
+  // how much free help this student has left today. Asking uses nothing
+  if (b.left === true) {
+    if (!/^[\w-]{16,80}$/.test(device)) return out(400, { error: "bad" });
+    try {
+      const addr = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "none";
+      return out(200, { left: await db("fc_ai_left", { device: await hash("d" + device), addr: await hash("a" + addr), per_device: PER_DEVICE, per_addr: PER_ADDR, per_day: PER_DAY }) });
+    } catch (e) { console.error(String(e)); return out(500, { error: "bad" }); }
+  }
   if (!/^[\w-]{16,80}$/.test(device) || (!q && !images.length && !pdf && !notes && !topic)) return out(400, { error: "bad" });
   if (images.some((x) => typeof x !== "string" || !/^\/9j\/[A-Za-z0-9+/=]+$/.test(x))) return out(400, { error: "bad" });
   const past = (Array.isArray(b.past) ? b.past.slice(-4) : [])
