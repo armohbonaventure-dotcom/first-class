@@ -3,6 +3,7 @@
 // It runs on Cloudflare's free daily allowance. If a Claude key is ever added, Claude is used instead.
 import { wrongSum } from "./sums.ts";
 import { TOPICS } from "./topics.ts";
+import { best, FIELDS, reader } from "./news.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
 const SITE = Deno.env.get("FC_SITE") ?? "https://armohbonaventure-dotcom.github.io";
@@ -407,11 +408,34 @@ async function ahead(c: Cf): Promise<string> {
     return (await kept("put", name, l) ? "made: " : "not kept: ") + name;
   } catch (e) { return "stopped: " + (e instanceof Told ? e.message : String(e)); }
 }
+/** Chooses the news for two fields that have none yet today. It runs with the reminders, from 1 to 9 in the morning. */
+async function news(): Promise<string> {
+  const need: { field: string; seen: string[] }[] = await db("fc_news_need", { fields: Object.keys(FIELDS) });
+  if (!need.length) return "all done";
+  const c = await getLink(), get = reader(`FirstClassStudyApp/1.0 (+${SITE}/first-class/)`), did: string[] = [];
+  const ask = c && (async (sys: string, q: string) => {
+    const r = await (await cf(c, "chat", JSON.stringify({ reasoning_effort: "low", max_completion_tokens: 500, messages: [{ role: "system", content: sys }, { role: "user", content: q }] }), AbortSignal.timeout(25_000))).json();
+    return String(r.choices?.[0]?.message?.content ?? "");
+  });
+  for (const { field, seen } of need) {
+    const s = await best(field, seen, get, ask);
+    if (s) await db("fc_news_put", { field, v: s });
+    did.push(field + (s ? "" : " none"));
+  }
+  return did.join(", ");
+}
 async function night(req: Request): Promise<Response> {
   const want = await db("fc_server", { name: "cron" }), sent = await hash("c" + (req.headers.get("x-fc-cron") ?? ""));
   if (!want || sent !== want) return out(403, { error: "bad" });
   const { job } = await req.json().catch(() => ({}));
-  if (job === "remind") return out(200, await remind(await db("fc_push_due", { h: new Date().getUTCHours() })));
+  if (job === "remind") {
+    const h = new Date().getUTCHours();
+    // the news comes after the reply, so it can never hold up a reminder
+    // @ts-ignore EdgeRuntime belongs to Supabase
+    if (h >= 1 && h < 9) EdgeRuntime.waitUntil(news().then((x) => console.log("news:", x)).catch((e) => console.error("news", String(e))));
+    return out(200, await remind(await db("fc_push_due", { h })));
+  }
+  if (job === "news") return out(200, { news: await news() });
   const c = await getLink();
   if (job === "lesson" && c) return out(200, { lesson: await ahead(c) });
   return out(400, { error: "bad" });
