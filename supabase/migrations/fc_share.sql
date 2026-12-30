@@ -49,12 +49,12 @@ end $function$;
 create or replace function public.fc_sent(ids text[]) returns jsonb language sql stable security definer set search_path to ''
 as $function$ select coalesce(jsonb_object_agg(p.id,'yes'),'{}'::jsonb) from first_class.paper p where p.id=any(ids[1:50]) $function$;
 
-create or replace function public.fc_unshare(device text, id text) returns boolean language plpgsql security definer set search_path to ''
+create or replace function public.fc_paper_off(device text, id text) returns boolean language plpgsql security definer set search_path to ''
 as $function$
 begin
  -- a hidden paper cannot be taken down and shared again to lose its reports
- insert into first_class.paper_no(device,src) select p.device,p.src from first_class.paper p where p.hid and p.id=fc_unshare.id and p.device=sha256(convert_to('p'||fc_unshare.device,'UTF8')) on conflict do nothing;
- delete from first_class.paper p where p.id=fc_unshare.id and p.device=sha256(convert_to('p'||fc_unshare.device,'UTF8')); return found;
+ insert into first_class.paper_no(device,src) select p.device,p.src from first_class.paper p where p.hid and p.id=fc_paper_off.id and p.device=sha256(convert_to('p'||fc_paper_off.device,'UTF8')) on conflict do nothing;
+ delete from first_class.paper p where p.id=fc_paper_off.id and p.device=sha256(convert_to('p'||fc_paper_off.device,'UTF8')); return found;
 end $function$;
 
 -- three different phones hide a student's paper until the owner has looked at it
@@ -105,6 +105,6 @@ begin
  return true;
 end $function$;
 
-revoke all on function public.fc_send_paper(text,text,text,text,integer,text,jsonb), public.fc_sent(text[]), public.fc_unshare(text,text), public.fc_flag_paper(text,text,text), public.fc_flagged(text), public.fc_flag_ok(text,text), public.fc_drive_take(text) from public, anon, authenticated;
-grant execute on function public.fc_send_paper(text,text,text,text,integer,text,jsonb), public.fc_sent(text[]), public.fc_unshare(text,text), public.fc_flag_paper(text,text,text), public.fc_flagged(text), public.fc_flag_ok(text,text) to anon;
+revoke all on function public.fc_send_paper(text,text,text,text,integer,text,jsonb), public.fc_sent(text[]), public.fc_paper_off(text,text), public.fc_flag_paper(text,text,text), public.fc_flagged(text), public.fc_flag_ok(text,text), public.fc_drive_take(text) from public, anon, authenticated;
+grant execute on function public.fc_send_paper(text,text,text,text,integer,text,jsonb), public.fc_sent(text[]), public.fc_paper_off(text,text), public.fc_flag_paper(text,text,text), public.fc_flagged(text), public.fc_flag_ok(text,text) to anon;
 grant execute on function public.fc_drive_take(text) to service_role;
