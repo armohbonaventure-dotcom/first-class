@@ -1,4 +1,4 @@
-// Common first-year topics, copied from the app. Lessons on these are made ahead at night.
+// Common topics, copied from the app. Lessons on these are made ahead at night.
 // Engineering Drawing is left out, because an AI that only writes text gets drawing views wrong.
 export const TOPICS: [string, string][] = [
  [
@@ -104,5 +104,16 @@ export const TOPICS: [string, string][] = [
  [
   "Communication Skills",
   "Parts of speech|Subject and verb agreement|Punctuation|Common errors in English|Paragraph writing|Essay writing|Note taking|Formal letters|Report writing|Referencing and plagiarism"
- ]
+ ],
+ ["Economics", "Scarcity, choice and opportunity cost|Demand and supply|Elasticity of demand|Theory of consumer behaviour|Production and costs|Market structures|National income|Inflation and unemployment|Money and banking|Fiscal and monetary policy"],
+ ["Microeconomics", "Scarcity, choice and opportunity cost|Demand and supply|Price elasticity of demand|Consumer and producer surplus|Utility and consumer choice|Indifference curves and budget lines|Production in the short and long run|Costs of production|Perfect competition|Monopoly|Oligopoly|Market failure and externalities"],
+ ["Macroeconomics", "Measuring GDP|Circular flow of income|Aggregate demand and aggregate supply|Consumption, saving and investment|The multiplier|Inflation|Unemployment|Money and the banking system|Monetary policy|Fiscal policy|Balance of payments and exchange rates|Economic growth"],
+ ["Mathematics for Economics and Business", "Linear equations and graphs|Simultaneous equations|Quadratic functions|Simple and compound interest|Matrices|Rules of differentiation|Marginal cost and marginal revenue|Maximum profit with calculus|Partial derivatives|Constrained optimisation"],
+ ["Financial Accounting", "The accounting equation|Double entry|Journals and ledgers|Trial balance|Income statement|Statement of financial position|Depreciation of assets|Accruals and prepayments|Bank reconciliation|Accounting ratios"],
+ ["Management", "What managers do|Planning|Organising|Leadership styles|Motivation theories|Control|Decision making|Organisational structure|Communication in organisations"],
+ ["Human Anatomy", "Anatomical terms and planes|Cells and tissues|Skeletal system|Muscular system|Heart and blood vessels|Respiratory system|Digestive system|Nervous system|Urinary system|Reproductive system"],
+ ["Human Physiology", "Homeostasis|Cell membrane transport|Nerve impulses|Muscle contraction|The cardiac cycle|Blood and blood groups|Gas exchange and breathing|Kidney function|Hormones|Digestion and absorption"],
+ ["Biochemistry", "Structure of carbohydrates|Amino acids and proteins|Enzymes and how they work|Lipids|Nucleic acids|Glycolysis|The citric acid cycle|Electron transport and ATP|Buffers and pH|DNA replication"],
+ ["Psychology", "Schools of psychology|Research methods in psychology|Brain and behaviour|Sensation and perception|Classical conditioning|Operant conditioning|Memory|Motivation and emotion|Personality theories"],
+ ["Sociology", "What sociology studies|Culture|Socialisation|Social groups|Social stratification|The family|Functionalist, conflict and interactionist views|Deviance|Social change"]
 ];
