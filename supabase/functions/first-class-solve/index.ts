@@ -56,6 +56,7 @@ const LESSONS = `You turn a student's lecture slides into short study topics for
 - ex: one worked problem or question to try, at most 350 characters. sol: its solution, step by step, at most 550 characters.
 - Work out every number twice before you write it. If the slides give an answer and yours is different, find your mistake and fix it. Never write that the slide rounded or is wrong.
 - questions: 3 or 4 for each topic, in the style of an exam. q at most 300 characters, a at most 400.
+- Each question also has four choices, so that the app can mark it. right: the correct answer in a few words, at most 110 characters, and the same as a. wrong: exactly 3 wrong choices, at most 110 characters each. They are mistakes a student really makes, clearly wrong to someone who studied, of the same kind and about the same length as right. Never a second correct answer, never "all of the above".
 - Plain text only, with ordinary maths symbols such as x², √ and ×. No Markdown and no LaTeX.`;
 
 /** A student without slides types a topic from the course outline. */
@@ -88,7 +89,7 @@ const obj = (properties: Record<string, unknown>) => ({
 const SCHEMA = obj({
   topics: {
     type: "array",
-    items: obj({ name: str, idea: str, ex: str, sol: str, questions: { type: "array", items: obj({ q: str, a: str }) } }),
+    items: obj({ name: str, idea: str, ex: str, sol: str, questions: { type: "array", items: obj({ q: str, a: str, right: str, wrong: { type: "array", items: str } }) } }),
   },
 });
 
@@ -241,7 +242,7 @@ async function cfLessons(c: Cf, course: string, pdf: string, images: string[], n
   const r = await cf(c, "chat", JSON.stringify({
     reasoning_effort: effort,
     max_completion_tokens: max,
-    messages: [{ role: "system", content: (topic ? TOPIC : LESSONS) + `\n- Reply with JSON only, in this shape: {"topics":[{"name":"","idea":"","ex":"","sol":"","questions":[{"q":"","a":""}]}]}` }, {
+    messages: [{ role: "system", content: (topic ? TOPIC : LESSONS) + `\n- Reply with JSON only, in this shape: {"topics":[{"name":"","idea":"","ex":"","sol":"","questions":[{"q":"","a":"","right":"","wrong":["","",""]}]}]}` }, {
       role: "user",
       content: topic ? `Course: ${course || "not given"}\nTopic: ${topic}` : `<slides>\n${notes}\n</slides>\nCourse: ${course || "not given"}. Make study topics from these slides.`,
     }],
@@ -376,7 +377,7 @@ async function remind(ends: string[]): Promise<{ sent: number; gone: number; fai
 }
 const CHECK = `You check a short lesson before students see it. An earlier writer made mistakes, so trust nothing.
 - Solve every question yourself from the start, then compare with the given answer.
-- A question is bad if its answer is wrong, a needed value is missing, the values cannot happen in real life (such as a pressure below a perfect vacuum, or a speed that breaks the energy given), or the wording can mean two things.
+- A question is bad if its answer is wrong, a needed value is missing, the values cannot happen in real life (such as a pressure below a perfect vacuum, or a speed that breaks the energy given), or the wording can mean two things. It is also bad if right does not match a, or if any choice in wrong is in fact correct.
 - idea is bad if any statement in it is false or out of date. ex is bad if its solution is wrong.
 - A rounding difference is not bad.
 - Reply with JSON only: {"idea":"ok or bad","ex":"ok or bad","questions":["ok or bad", one for each question in order],"why":"short reason for each bad one"}`;
