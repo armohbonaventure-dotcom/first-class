@@ -1,119 +1,88 @@
 // Common topics, copied from the app. Lessons on these are made ahead at night.
 // Engineering Drawing is left out, because an AI that only writes text gets drawing views wrong.
+// The later Chemical Engineering courses wait for second semester.
 export const TOPICS: [string, string][] = [
- [
-  "Probability and Statistics",
-  "Mean, median and mode|Variance and standard deviation|Basic probability rules|Conditional probability|Bayes theorem|Binomial distribution|Poisson distribution|Normal distribution|Correlation and linear regression"
- ],
- [
-  "Differential Equations",
-  "Order and degree of a differential equation|Separable differential equations|Linear first order equations|Exact equations|Homogeneous second order equations|Method of undetermined coefficients|Laplace transform|Applications to growth and decay"
- ],
- [
-  "Linear Algebra",
-  "Matrix addition and multiplication|Determinants|Inverse of a matrix|Gaussian elimination|Vector spaces|Linear independence|Eigenvalues and eigenvectors|Dot and cross product"
- ],
- [
-  "Calculus",
-  "Limits and continuity|Derivatives from first principles|Product, quotient and chain rules|Implicit differentiation|Maxima and minima|Integration by substitution|Integration by parts|Definite integrals and area|Partial derivatives|Taylor series"
- ],
- [
-  "Surveying",
-  "Principles of surveying|Chain surveying|Compass surveying and bearings|Differential levelling|Contours|Theodolite and angle measurement|Traversing|Tacheometry|Area and volume calculations|Errors in measurement"
- ],
- [
-  "Strength of Materials",
-  "Axial stress and strain|Hooke's law and Young's modulus|Poisson's ratio|Thermal stress|Shear stress and strain|Torsion of circular shafts|Shear force and bending moment diagrams|Bending stress in beams|Deflection of beams|Buckling of columns"
- ],
- [
-  "Fluid Mechanics",
-  "Properties of fluids|Fluid pressure and manometers|Hydrostatic force on surfaces|Buoyancy and floating bodies|Continuity equation|Bernoulli equation|Reynolds number and flow types|Head loss in pipes|Flow measurement with a venturi meter|Momentum equation"
- ],
- [
-  "Thermodynamics",
-  "Systems, properties and states|Heat and work|First law of thermodynamics|Ideal gas law|Specific heat capacities|Steam tables and pure substances|Second law of thermodynamics|Entropy|Carnot cycle|Otto and Diesel cycles"
- ],
- [
-  "Dynamics",
-  "Motion in a straight line|Projectile motion|Circular motion|Newton's second law|Work and energy|Power and efficiency|Impulse and momentum|Relative motion|Rotation of rigid bodies"
- ],
- [
-  "Statics",
-  "Force vectors and components|Resultant of forces|Moment of a force|Free body diagrams|Equilibrium of a rigid body|Support reactions of beams|Trusses by the method of joints|Trusses by the method of sections|Friction|Centroids|Moment of inertia of areas"
- ],
- [
-  "Materials Science",
-  "Atomic bonding in solids|Crystal structures|Defects in crystals|Stress and strain curves|Hardness and toughness|Phase diagrams|Iron and carbon phase diagram|Heat treatment of steel|Polymers|Ceramics and composites|Corrosion"
- ],
- [
-  "Digital Electronics",
-  "Number systems and conversion|Logic gates|Boolean algebra|Karnaugh maps|Adders and subtractors|Multiplexers and decoders|Flip flops|Counters|Registers"
- ],
- [
-  "Electronics",
-  "Semiconductors and the PN junction|Diode characteristics|Rectifier circuits|Zener diode regulator|Bipolar junction transistor|Transistor biasing|Common emitter amplifier|Field effect transistor|Operational amplifiers"
- ],
- [
-  "Electric Circuits",
-  "Ohm's law and power|Series and parallel resistors|Kirchhoff's laws|Mesh analysis|Nodal analysis|Superposition theorem|Thevenin theorem|Norton theorem|Capacitors and inductors|AC phasors and impedance|Power factor"
- ],
- [
-  "Electromagnetism",
-  "Coulomb's law|Electric field|Gauss's law|Electric potential|Capacitance|Magnetic field of a current|Ampere's law|Faraday's law of induction|Force on a moving charge"
- ],
- [
-  "Programming in C",
-  "Variables and data types|Input and output|Operators and expressions|If and switch statements|For and while loops|Functions|Arrays|Strings|Pointers|Structures|Reading and writing files"
- ],
- [
-  "Programming in Python",
-  "Variables and data types|Input and output|If statements|For and while loops|Functions|Lists and tuples|Dictionaries|Strings|Reading and writing files"
- ],
- [
-  "Data Structures",
-  "Arrays and linked lists|Stacks|Queues|Recursion|Binary search|Sorting algorithms|Binary search trees|Hash tables|Graphs|Big O notation"
- ],
- [
-  "Geology",
-  "Structure of the earth|Rock forming minerals|Igneous rocks|Sedimentary rocks|Metamorphic rocks|The rock cycle|Weathering and erosion|Folds and faults|Plate tectonics|Geological time scale"
- ],
- [
-  "Soil Mechanics",
-  "Soil formation and types|Phase relations of soil|Atterberg limits|Soil classification|Compaction|Permeability and Darcy's law|Effective stress|Consolidation|Shear strength of soil"
- ],
- [
-  "Physics",
-  "Units and dimensions|Motion in a straight line|Newton's laws of motion|Work, energy and power|Simple harmonic motion|Waves|Heat transfer|Reflection and refraction|Electric current and Ohm's law|Radioactivity"
- ],
- [
-  "Engineering Economics",
-  "Demand and supply|Time value of money|Simple and compound interest|Present worth analysis|Annual worth analysis|Rate of return|Depreciation|Break even analysis|Benefit and cost ratio"
- ],
- [
-  "Elementary Structures",
-  "Types of loads on structures|Types of supports and reactions|Equilibrium of structures|Statically determinate and indeterminate structures|Trusses by method of joints|Trusses by method of sections|Shear force diagrams|Bending moment diagrams|Three hinged arches"
- ],
- [
-  "Applied Electricity",
-  "Ohm's law and resistance|Series and parallel circuits|Kirchhoff's laws|Star and delta conversion|Thevenin's and Norton's theorems|Superposition theorem|Magnetic circuits|Alternating current basics|RLC circuits|Transformers"
- ],
- [
-  "Algebra",
-  "Indices and logarithms|Quadratic equations|Partial fractions|Binomial theorem|Arithmetic and geometric series|Mathematical induction|Complex numbers|Inequalities"
- ],
- [
-  "Communication Skills",
-  "Parts of speech|Subject and verb agreement|Punctuation|Common errors in English|Paragraph writing|Essay writing|Note taking|Formal letters|Report writing|Referencing and plagiarism"
- ],
- ["Economics", "Scarcity, choice and opportunity cost|Demand and supply|Elasticity of demand|Theory of consumer behaviour|Production and costs|Market structures|National income|Inflation and unemployment|Money and banking|Fiscal and monetary policy"],
- ["Microeconomics", "Scarcity, choice and opportunity cost|Demand and supply|Price elasticity of demand|Consumer and producer surplus|Utility and consumer choice|Indifference curves and budget lines|Production in the short and long run|Costs of production|Perfect competition|Monopoly|Oligopoly|Market failure and externalities"],
- ["Macroeconomics", "Measuring GDP|Circular flow of income|Aggregate demand and aggregate supply|Consumption, saving and investment|The multiplier|Inflation|Unemployment|Money and the banking system|Monetary policy|Fiscal policy|Balance of payments and exchange rates|Economic growth"],
- ["Mathematics for Economics and Business", "Linear equations and graphs|Simultaneous equations|Quadratic functions|Simple and compound interest|Matrices|Rules of differentiation|Marginal cost and marginal revenue|Maximum profit with calculus|Partial derivatives|Constrained optimisation"],
- ["Financial Accounting", "The accounting equation|Double entry|Journals and ledgers|Trial balance|Income statement|Statement of financial position|Depreciation of assets|Accruals and prepayments|Bank reconciliation|Accounting ratios"],
- ["Management", "What managers do|Planning|Organising|Leadership styles|Motivation theories|Control|Decision making|Organisational structure|Communication in organisations"],
- ["Human Anatomy", "Anatomical terms and planes|Cells and tissues|Skeletal system|Muscular system|Heart and blood vessels|Respiratory system|Digestive system|Nervous system|Urinary system|Reproductive system"],
- ["Human Physiology", "Homeostasis|Cell membrane transport|Nerve impulses|Muscle contraction|The cardiac cycle|Blood and blood groups|Gas exchange and breathing|Kidney function|Hormones|Digestion and absorption"],
- ["Biochemistry", "Structure of carbohydrates|Amino acids and proteins|Enzymes and how they work|Lipids|Nucleic acids|Glycolysis|The citric acid cycle|Electron transport and ATP|Buffers and pH|DNA replication"],
- ["Psychology", "Schools of psychology|Research methods in psychology|Brain and behaviour|Sensation and perception|Classical conditioning|Operant conditioning|Memory|Motivation and emotion|Personality theories"],
- ["Sociology", "What sociology studies|Culture|Socialisation|Social groups|Social stratification|The family|Functionalist, conflict and interactionist views|Deviance|Social change"]
+ ["Probability and Statistics","Mean, median and mode|Variance and standard deviation|Basic probability rules|Conditional probability|Bayes theorem|Binomial distribution|Poisson distribution|Normal distribution|Correlation and linear regression"],
+ ["Differential Equations","Order and degree of a differential equation|Separable differential equations|Linear first order equations|Exact equations|Homogeneous second order equations|Method of undetermined coefficients|Laplace transform|Applications to growth and decay"],
+ ["Linear Algebra","Matrix addition and multiplication|Determinants|Inverse of a matrix|Gaussian elimination|Vector spaces|Linear independence|Eigenvalues and eigenvectors|Dot and cross product"],
+ ["Calculus","Limits and continuity|Derivatives from first principles|Product, quotient and chain rules|Implicit differentiation|Maxima and minima|Integration by substitution|Integration by parts|Definite integrals and area|Partial derivatives|Taylor series"],
+ ["Surveying","Principles of surveying|Chain surveying|Compass surveying and bearings|Differential levelling|Contours|Theodolite and angle measurement|Traversing|Tacheometry|Area and volume calculations|Errors in measurement"],
+ ["Strength of Materials","Axial stress and strain|Hooke's law and Young's modulus|Poisson's ratio|Thermal stress|Shear stress and strain|Torsion of circular shafts|Shear force and bending moment diagrams|Bending stress in beams|Deflection of beams|Buckling of columns"],
+ ["Fluid Mechanics","Properties of fluids|Fluid pressure and manometers|Hydrostatic force on surfaces|Buoyancy and floating bodies|Continuity equation|Bernoulli equation|Reynolds number and flow types|Head loss in pipes|Flow measurement with a venturi meter|Momentum equation"],
+ ["Thermodynamics","Systems, properties and states|Heat and work|First law of thermodynamics|Ideal gas law|Specific heat capacities|Steam tables and pure substances|Second law of thermodynamics|Entropy|Carnot cycle|Otto and Diesel cycles"],
+ ["Dynamics","Motion in a straight line|Projectile motion|Circular motion|Newton's second law|Work and energy|Power and efficiency|Impulse and momentum|Relative motion|Rotation of rigid bodies"],
+ ["Statics","Force vectors and components|Resultant of forces|Moment of a force|Free body diagrams|Equilibrium of a rigid body|Support reactions of beams|Trusses by the method of joints|Trusses by the method of sections|Friction|Centroids|Moment of inertia of areas"],
+ ["Materials Science","Atomic bonding in solids|Crystal structures|Defects in crystals|Stress and strain curves|Hardness and toughness|Phase diagrams|Iron and carbon phase diagram|Heat treatment of steel|Polymers|Ceramics and composites|Corrosion"],
+ ["Digital Electronics","Number systems and conversion|Logic gates|Boolean algebra|Karnaugh maps|Adders and subtractors|Multiplexers and decoders|Flip flops|Counters|Registers"],
+ ["Electronics","Semiconductors and the PN junction|Diode characteristics|Rectifier circuits|Zener diode regulator|Bipolar junction transistor|Transistor biasing|Common emitter amplifier|Field effect transistor|Operational amplifiers"],
+ ["Electric Circuits","Ohm's law and power|Series and parallel resistors|Kirchhoff's laws|Mesh analysis|Nodal analysis|Superposition theorem|Thevenin theorem|Norton theorem|Capacitors and inductors|AC phasors and impedance|Power factor"],
+ ["Electromagnetism","Coulomb's law|Electric field|Gauss's law|Electric potential|Capacitance|Magnetic field of a current|Ampere's law|Faraday's law of induction|Force on a moving charge"],
+ ["Programming in C","Variables and data types|Input and output|Operators and expressions|If and switch statements|For and while loops|Functions|Arrays|Strings|Pointers|Structures|Reading and writing files"],
+ ["Programming in Python","Variables and data types|Input and output|If statements|For and while loops|Functions|Lists and tuples|Dictionaries|Strings|Reading and writing files"],
+ ["Data Structures","Arrays and linked lists|Stacks|Queues|Recursion|Binary search|Sorting algorithms|Binary search trees|Hash tables|Graphs|Big O notation"],
+ ["Geology","Structure of the earth|Rock forming minerals|Igneous rocks|Sedimentary rocks|Metamorphic rocks|The rock cycle|Weathering and erosion|Folds and faults|Plate tectonics|Geological time scale"],
+ ["Soil Mechanics","Soil formation and types|Phase relations of soil|Atterberg limits|Soil classification|Compaction|Permeability and Darcy's law|Effective stress|Consolidation|Shear strength of soil"],
+ ["Physics","Units and dimensions|Motion in a straight line|Newton's laws of motion|Work, energy and power|Simple harmonic motion|Waves|Heat transfer|Reflection and refraction|Electric current and Ohm's law|Radioactivity"],
+ ["Engineering Economics","Demand and supply|Time value of money|Simple and compound interest|Present worth analysis|Annual worth analysis|Rate of return|Depreciation|Break even analysis|Benefit and cost ratio"],
+ ["Elementary Structures","Types of loads on structures|Types of supports and reactions|Equilibrium of structures|Statically determinate and indeterminate structures|Trusses by method of joints|Trusses by method of sections|Shear force diagrams|Bending moment diagrams|Three hinged arches"],
+ ["Applied Electricity","Ohm's law and resistance|Series and parallel circuits|Kirchhoff's laws|Star and delta conversion|Thevenin's and Norton's theorems|Superposition theorem|Magnetic circuits|Alternating current basics|RLC circuits|Transformers"],
+ ["Algebra","Indices and logarithms|Quadratic equations|Partial fractions|Binomial theorem|Arithmetic and geometric series|Mathematical induction|Complex numbers|Inequalities"],
+ ["Communication Skills","Parts of speech|Subject and verb agreement|Punctuation|Common errors in English|Paragraph writing|Essay writing|Note taking|Formal letters|Report writing|Referencing and plagiarism"],
+ ["Economics","Scarcity, choice and opportunity cost|Demand and supply|Elasticity of demand|Theory of consumer behaviour|Production and costs|Market structures|National income|Inflation and unemployment|Money and banking|Fiscal and monetary policy"],
+ ["Microeconomics","Scarcity, choice and opportunity cost|Demand and supply|Price elasticity of demand|Consumer and producer surplus|Utility and consumer choice|Indifference curves and budget lines|Production in the short and long run|Costs of production|Perfect competition|Monopoly|Oligopoly|Market failure and externalities"],
+ ["Macroeconomics","Measuring GDP|Circular flow of income|Aggregate demand and aggregate supply|Consumption, saving and investment|The multiplier|Inflation|Unemployment|Money and the banking system|Monetary policy|Fiscal policy|Balance of payments and exchange rates|Economic growth"],
+ ["Mathematics for Economics and Business","Linear equations and graphs|Simultaneous equations|Quadratic functions|Simple and compound interest|Matrices|Rules of differentiation|Marginal cost and marginal revenue|Maximum profit with calculus|Partial derivatives|Constrained optimisation"],
+ ["Financial Accounting","The accounting equation|Double entry|Journals and ledgers|Trial balance|Income statement|Statement of financial position|Depreciation of assets|Accruals and prepayments|Bank reconciliation|Accounting ratios"],
+ ["Management","What managers do|Planning|Organising|Leadership styles|Motivation theories|Control|Decision making|Organisational structure|Communication in organisations"],
+ ["Human Anatomy","Anatomical terms and planes|Cells and tissues|Skeletal system|Muscular system|Heart and blood vessels|Respiratory system|Digestive system|Nervous system|Urinary system|Reproductive system"],
+ ["Human Physiology","Homeostasis|Cell membrane transport|Nerve impulses|Muscle contraction|The cardiac cycle|Blood and blood groups|Gas exchange and breathing|Kidney function|Hormones|Digestion and absorption"],
+ ["Biochemistry","Structure of carbohydrates|Amino acids and proteins|Enzymes and how they work|Lipids|Nucleic acids|Glycolysis|The citric acid cycle|Electron transport and ATP|Buffers and pH|DNA replication"],
+ ["Psychology","Schools of psychology|Research methods in psychology|Brain and behaviour|Sensation and perception|Classical conditioning|Operant conditioning|Memory|Motivation and emotion|Personality theories"],
+ ["Sociology","What sociology studies|Culture|Socialisation|Social groups|Social stratification|The family|Functionalist, conflict and interactionist views|Deviance|Social change"],
+ ["Cost and Management Accounting","Types of cost|Break even analysis|Absorption costing|Marginal costing|Job and process costing|Budgets|Standard costs and variances|Relevant costs for decisions"],
+ ["Finance","Time value of money|Net present value|Internal rate of return|Risk and return|Cost of capital|Working capital|Shares and bonds|Sources of finance"],
+ ["Marketing","What marketing means|The marketing mix|Market segmentation|Targeting and positioning|Consumer behaviour|Product life cycle|Pricing methods|Promotion|Marketing research"],
+ ["Entrepreneurship","What an entrepreneur does|Finding business ideas|Business model canvas|Market research|Writing a business plan|Sources of finance for a small business|Break even analysis|Managing risk"],
+ ["Microbiology","Types of microorganisms|Bacterial cell structure|Gram staining|Bacterial growth curve|Viruses|Fungi|Sterilisation and disinfection|How infections spread|Immunity"],
+ ["Biology","Cell structure|Cell division|Membrane transport|Photosynthesis|Respiration|DNA and protein synthesis|Mendelian genetics|Evolution and natural selection|Classification of living things|Ecosystems"],
+ ["Genetics","Mendel's laws|Monohybrid and dihybrid crosses|Sex linkage|Blood group inheritance|DNA structure|DNA replication|Transcription and translation|Mutations"],
+ ["Foundations of Nursing","The nursing process|Vital signs|Infection prevention and hand washing|Patient hygiene and comfort|Communication with patients|Ethics in nursing|Patient safety|Record keeping"],
+ ["Literature in English","What literature is|Plot and structure|Character|Setting|Theme|Point of view|Figures of speech|Poetry: form, rhythm and rhyme|Drama and stagecraft|Tragedy and comedy|Writing a literary essay"],
+ ["Poetry","Reading a poem closely|Imagery|Figures of speech|Rhythm and metre|Rhyme and sound|Form: sonnet, ode and free verse|Tone and mood|Writing about a poem"],
+ ["Drama","Elements of drama|Plot structure in a play|Characterisation|Dialogue and monologue|Tragedy|Comedy|Stage directions|Writing about a play"],
+ ["Prose Fiction","Plot and structure|Character|Setting|Narrator and point of view|Theme|Symbolism|Style and tone|Writing about a novel"],
+ ["English Language","Parts of speech|Phrases and clauses|Sentence types|Subject and verb agreement|Tenses|Punctuation|Vocabulary and word formation|Reading comprehension|Summary writing|Essay writing"],
+ ["Linguistics","What language is|Phonetics|Phonology|Morphology|Syntax|Semantics|Pragmatics|Language and society"],
+ ["Introduction to Law","What law is|Sources of law|Case law and precedent|Civil and criminal law|How courts are arranged|Reading a case|The rule of law|Legal reasoning"],
+ ["Contract Law","What a contract is|Offer and acceptance|Consideration|Intention to create legal relations|Terms of a contract|Misrepresentation|Mistake|Breach of contract|Remedies"],
+ ["Constitutional Law","What a constitution is|Separation of powers|Rule of law|Parliament and law making|The executive|The judiciary and judicial review|Fundamental human rights|Changing a constitution"],
+ ["Criminal Law","What a crime is|Guilty act|Guilty mind|Causation|Strict liability|Attempts|Parties to a crime|General defences"],
+ ["Philosophy","What philosophy is|Knowledge and belief|Arguments and logic|Mind and body|Free will|Ethics: duty and consequences|Political philosophy"],
+ ["History","What history is|Primary and secondary sources|Cause and effect|Dating and time lines|Oral tradition|Writing a history essay"],
+ ["Art","Elements of art|Principles of design|Colour theory|Perspective|Composition|Drawing from observation|Looking at an artwork"],
+ ["Music Theory","Notes and the staff|Note values and rests|Time signatures|Scales|Key signatures|Intervals|Chords|Cadences"],
+ ["Education","Aims of education|How people learn|Lesson planning|Teaching methods|Managing a class|Assessment|Motivating learners"],
+ ["Political Science","What politics means|Power and authority|The state|Systems of government|Democracy|Separation of powers|Political parties|Elections and voting systems"],
+ ["Geography","Map reading and scale|Latitude, longitude and time|The atmosphere|Weather and climate|Rivers and their landforms|Population growth and structure|Migration|Urbanisation"],
+ ["Discrete Mathematics","Sets|Logic and truth tables|Relations|Functions|Proof by induction|Counting and permutations|Combinations|Graphs|Trees"],
+ ["Database Systems","What a database is|Entity relationship diagrams|Relational model and keys|SQL select queries|SQL joins|Normalisation|Transactions|Indexes"],
+ ["Computer Networks","Types of networks|The OSI model|TCP/IP model|IP addresses|Subnetting|Routers and switches|TCP and UDP|DNS and HTTP"],
+ ["Operating Systems","What an operating system does|Processes and threads|CPU scheduling|Deadlock|Memory management|Paging|File systems"],
+ ["Computing","Hardware and software|Binary and hexadecimal numbers|How a CPU works|Memory and storage|Operating systems|Algorithms and flowcharts|Networks and the internet|Computer security"],
+ ["Soil Science","How soils form|Soil profile and horizons|Soil texture and structure|Soil water|Soil pH|Plant nutrients|Soil organic matter|Soil erosion and conservation"],
+ ["Crop Science","Factors that affect crop growth|Land preparation|Seeds and germination|Plant nutrition and fertilisers|Weeds and their control|Crop pests and diseases|Crop rotation|Irrigation"],
+ ["Animal Science","Farm animal breeds|Digestion in ruminants and non ruminants|Animal nutrition|Reproduction in farm animals|Poultry production|Animal housing|Animal health"],
+ ["Building Construction","Site preparation|Types of foundations|Walls|Floors|Roofs|Doors and windows|Concrete|Damp proofing"],
+ ["Research Methods","Choosing a research problem|Literature review|Research questions and hypotheses|Quantitative and qualitative research|Sampling|Questionnaires and interviews|Analysing data|Writing a research report"],
+ ["Critical Thinking","What an argument is|Premises and conclusions|Deductive arguments|Inductive arguments|Validity and soundness|Common fallacies|Truth tables"],
+ ["Organic Chemistry","Functional groups and naming|Isomerism|Alkanes, alkenes and alkynes|Aromatic compounds and benzene|Alkyl halides, substitution and elimination|Alcohols, phenols and ethers|Aldehydes and ketones|Carboxylic acids and esters|Amines|Polymers"],
+ ["General and Physical Chemistry","Mole concept and stoichiometry|Gas laws|Thermochemistry and enthalpy|Entropy and Gibbs energy|Chemical equilibrium|Acids, bases and pH|Reaction rates and order|Electrochemistry|Phase diagrams|Colligative properties"]
 ];
+/** Courses the app suggests when someone joins. Their lessons are made first. */
+export const EARLY = new Set(["Building Construction","Microeconomics","Surveying","Probability and Statistics","Communication Skills","Macroeconomics","Mathematics for Economics and Business","Financial Accounting","Calculus","Algebra","Statics","Geology","Electric Circuits","Programming in C","Thermodynamics","Computing","Discrete Mathematics","Database Systems","Crop Science","Soil Science","Animal Science","Biology","Human Anatomy","Human Physiology","Foundations of Nursing","Biochemistry","Microbiology","Organic Chemistry","Linear Algebra","Programming in Python","Management","Marketing","Introduction to Law","Contract Law","Political Science","Critical Thinking","Sociology","Literature in English","English Language","Poetry","Drama","Linguistics","Art","Music Theory","Education","Psychology","History","Physics","Electromagnetism","General and Physical Chemistry","Research Methods","Entrepreneurship"]);
+/** Of the lessons still missing, the ones students reach first: the first topic of every course, then the second, and so on. */
+export function soonest(need: string[], where: Map<string, readonly [string, string, number]>): string[] {
+  const at = (n: string) => { const w = where.get(n); return w ? w[2] * 2 + (EARLY.has(w[0]) ? 0 : 1) : Infinity; };
+  const min = Math.min(...need.map(at));
+  return need.filter((n) => at(n) === min);
+}

@@ -2,7 +2,7 @@
 // Nobody signs in: the keys stay here as secrets, and daily limits keep the use down.
 // It runs on Cloudflare's free daily allowance. If a Claude key is ever added, Claude is used instead.
 import { wrongSum } from "./sums.ts";
-import { TOPICS } from "./topics.ts";
+import { soonest, TOPICS } from "./topics.ts";
 import { best, FIELDS, reader } from "./news.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
@@ -398,10 +398,10 @@ async function checked(c: Cf, l: string): Promise<string> {
 }
 /** Makes one common lesson that is missing. It runs in the last hour of the day, on what is left of the free allowance. */
 async function ahead(c: Cf): Promise<string> {
-  const all = new Map(TOPICS.flatMap(([course, t]) => t.split("|").map((x) => [same(course) + "|" + same(x), [course, x]] as const)));
+  const all = new Map(TOPICS.flatMap(([course, t]) => t.split("|").map((x, i) => [same(course) + "|" + same(x), [course, x, i]] as const)));
   const need: string[] = await db("fc_lesson_need", { names: [...all.keys()] });
   if (!need.length) return "all made";
-  const name = need[Math.floor(Math.random() * need.length)], [course, topic] = all.get(name)!;
+  const first = soonest(need, all), name = first[Math.floor(Math.random() * first.length)], [course, topic] = all.get(name)!;
   try {
     const l = await checked(c, await cfLessons(c, course, "", [], "", topic));
     if (!l) return "did not pass the check: " + name;
