@@ -1,0 +1,97 @@
+# Where the subject pictures come from
+
+Checked 30 December 2026.
+Photos: Pexels licence. Films: Pexels licence, or the Mixkit Stock Video Free License.
+Do not add a Mixkit film marked "Restricted License": those are for personal use only.
+
+## Films
+- acc: https://www.pexels.com/video/6962695/
+- agr: Mixkit 827
+- ana: https://www.pexels.com/video/5427524/
+- ani: Mixkit 41404
+- art: Mixkit 41611
+- bio: Mixkit 4773
+- civ: Mixkit 41540
+- con: Mixkit 1457
+- eco: Mixkit 18305
+- edu: Mixkit 4613
+- ene: Mixkit 4482
+- ent: Mixkit 42652
+- fin: Mixkit 18263
+- flu: Mixkit 2186
+- foo: Mixkit 10420
+- geo: Mixkit 21607
+- his: Mixkit 4013
+- law: https://www.pexels.com/video/5636977/
+- lit: Mixkit 50729
+- mac: Mixkit 4011
+- mcb: Mixkit 3955
+- mec: Mixkit 2561
+- med: Mixkit 4730
+- mgt: Mixkit 42666
+- mic: https://www.pexels.com/video/2016733/
+- mkt: Mixkit 4443
+- mus: Mixkit 43772
+- net: https://www.pexels.com/video/1085656/
+- nur: Mixkit 4775
+- phs: Mixkit 30069
+- phy: https://www.pexels.com/video/6130551/
+- pol: https://www.pexels.com/video/6952152/
+- psy: https://www.pexels.com/video/6010766/
+- rel: Mixkit 41741
+- roc: Mixkit 4132
+- soc: Mixkit 4401
+- soi: Mixkit 43697
+- sta: Mixkit 50110
+- the: Mixkit 52312
+- wri: Mixkit 42655
+
+## Photos
+- law: https://www.pexels.com/photo/5668882/
+- lit: https://www.pexels.com/photo/2908773/
+- mic: https://www.pexels.com/photo/8805124/
+- mac: https://www.pexels.com/photo/12530458/
+- fin: https://www.pexels.com/photo/9755376/
+- sta: https://www.pexels.com/photo/965875/
+- phy: https://www.pexels.com/photo/4386467/
+- ana: https://www.pexels.com/photo/5427667/
+- mcb: https://www.pexels.com/photo/4031366/
+- org: https://www.pexels.com/photo/8325751/
+- par: https://www.pexels.com/photo/10187634/
+- ino: https://www.pexels.com/photo/10187138/
+- geo: https://www.pexels.com/photo/1203808/
+- pol: https://www.pexels.com/photo/5934959/
+- mus: https://www.pexels.com/photo/9057760/
+- ele: https://www.pexels.com/photo/577514/
+- td: https://www.pexels.com/photo/6615282/
+- agr: https://www.pexels.com/photo/13042951/
+- soi: https://www.pexels.com/photo/12969371/
+- ani: https://www.pexels.com/photo/31386363/
+- wri: https://www.pexels.com/photo/1425146/
+- mgt: https://www.pexels.com/photo/13761311/
+- phs: https://www.pexels.com/photo/10424708/
+- ai: https://www.pexels.com/photo/8849286/
+- net: https://www.pexels.com/photo/2881232/
+- the: https://www.pexels.com/photo/14724663/
+- foo: https://www.pexels.com/photo/6978186/
+- rel: https://www.pexels.com/photo/8522611/
+- med: https://www.pexels.com/photo/17891275/
+- alg: https://www.pexels.com/photo/6256258/
+- com: https://www.pexels.com/photo/17722680/
+- con: https://www.pexels.com/photo/8488037/
+- flu: https://www.pexels.com/photo/2708177/
+- roc: https://www.pexels.com/photo/8926390/
+- soc: https://www.pexels.com/photo/6238198/
+- art: https://www.pexels.com/photo/39504012/
+- ene: https://www.pexels.com/photo/35865182/
+- acc: https://www.pexels.com/photo/33175651/
+- eco: https://www.pexels.com/photo/4695995/
+- ent: https://www.pexels.com/photo/10375830/
+- mkt: https://www.pexels.com/photo/36837687/
+- bio: https://www.pexels.com/photo/256262/
+- nur: https://www.pexels.com/photo/20020599/
+- psy: https://www.pexels.com/photo/15410078/
+- his: https://www.pexels.com/photo/34137935/
+- mec: https://www.pexels.com/photo/28752154/
+- civ: https://www.pexels.com/photo/21327114/
+- edu: https://www.pexels.com/photo/5905484/
