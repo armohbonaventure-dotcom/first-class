@@ -408,17 +408,18 @@ async function ahead(c: Cf): Promise<string> {
     return (await kept("put", name, l) ? "made: " : "not kept: ") + name;
   } catch (e) { return "stopped: " + (e instanceof Told ? e.message : String(e)); }
 }
-/** Chooses the news for two fields that have none yet today. It runs with the reminders, from 1 to 9 in the morning. */
+/** Chooses the news for two fields that have none yet today. It runs with the reminders, mostly between 1 and 5 in the morning. Later runs only fill gaps. */
 async function news(): Promise<string> {
   const need: { field: string; seen: string[] }[] = await db("fc_news_need", { fields: Object.keys(FIELDS) });
   if (!need.length) return "all done";
   const c = await getLink(), get = reader(`FirstClassStudyApp/1.0 (+${SITE}/first-class/)`), did: string[] = [];
-  const ask = c && (async (sys: string, q: string) => {
+  // after 2 in the afternoon the free AI is left for students, and simple word matching chooses
+  const ask = c && new Date().getUTCHours() < 14 && (async (sys: string, q: string) => {
     const r = await (await cf(c, "chat", JSON.stringify({ reasoning_effort: "low", max_completion_tokens: 500, messages: [{ role: "system", content: sys }, { role: "user", content: q }] }), AbortSignal.timeout(25_000))).json();
     return String(r.choices?.[0]?.message?.content ?? "");
   });
   for (const { field, seen } of need) {
-    const s = await best(field, seen, get, ask);
+    const s = await best(field, seen, get, ask || null);
     if (s) { const { b, ...v } = s; await db("fc_news_put", { field, v, body: b ?? null }); }
     did.push(field + (s ? "" : " none"));
   }
@@ -432,7 +433,7 @@ async function night(req: Request): Promise<Response> {
     const h = new Date().getUTCHours();
     // the news comes after the reply, so it can never hold up a reminder
     // @ts-ignore EdgeRuntime belongs to Supabase
-    if (h >= 1 && h < 9) EdgeRuntime.waitUntil(news().then((x) => console.log("news:", x)).catch((e) => console.error("news", String(e))));
+    if (h >= 1 && h < 22) EdgeRuntime.waitUntil(news().then((x) => console.log("news:", x)).catch((e) => console.error("news", String(e))));
     return out(200, await remind(await db("fc_push_due", { h })));
   }
   if (job === "news") return out(200, { news: await news() });
