@@ -1,7 +1,26 @@
 /** Checks each question the AI read from a past paper. Anything that could not be marked fairly is left out. */
 export type Exam = { n: string; q: string; o: string[]; r: number; x: string; page: number; fig: number[] };
 
-export function tidyWith(list: unknown[], plain: (line: string) => string, wrongSum: (text: string) => string | undefined | null | false): Exam[] {
+/** Where a picture is on its page, as left, top, right, bottom in parts of 100, and the questions that use it. */
+export type Box = { at: number[]; q: string[] };
+const num = (x: unknown) => String(x ?? "").replace(/^\D+/, "").replace(/\D.*$/, "").slice(0, 4);
+
+export function boxes(text: string): Box[] {
+  try {
+    const list = JSON.parse(text.slice(text.indexOf("["), text.lastIndexOf("]") + 1));
+    return (Array.isArray(list) ? list : []).flatMap((x) => {
+      const b = (Array.isArray(x?.box_2d) ? x.box_2d : []).map(Number);
+      if (b.length !== 4 || b.some((v: number) => !(v >= 0 && v <= 1000))) return [];
+      const at = [b[1], b[0], b[3], b[2]].map((v) => v / 10);
+      if (at[2] - at[0] < 4 || at[3] - at[1] < 2) return [];
+      return [{ at, q: (Array.isArray(x.questions) ? x.questions : [x.questions]).map(num).filter(Boolean) }];
+    }).slice(0, 30);
+  } catch { return []; }
+}
+
+const NEEDS = /\b(diagram|figure|fig\.? ?\d|(graph|circuit|picture|drawing|curve|structure|table|network)s?\b.{0,40}\b(below|above|shown)|(below|shown|following) (graph|circuit|picture|drawing|curve|structure|table|network))/i;
+
+export function tidyWith(list: unknown[], plain: (line: string) => string, wrongSum: (text: string) => string | undefined | null | false, found: Box[][] = []): Exam[] {
   const clean = (v: unknown, n: number) => (typeof v === "string" ? v.split("\n").map(plain).join("\n").trim().slice(0, n) : "");
   const low = (s: string) => s.toLowerCase().replace(/[\s.]+/g, " ").trim();
   const out: Exam[] = [];
@@ -17,9 +36,15 @@ export function tidyWith(list: unknown[], plain: (line: string) => string, wrong
     if (!q || /\[cannot read\]/i.test(q + o.join(" ")) || o.length < 2 || o.length > 5 || o.some((x) => !x) || new Set(o.map(low)).size < o.length || r < 0 || r >= o.length) continue;
     let x = clean(z.why, 500);
     if (x && wrongSum(x)) x = "";
-    const f = (Array.isArray(z.fig) ? z.fig : []).map(Number);
-    const fig = f.length === 4 && f.every((v) => v >= 0 && v <= 100) && f[2] > f[0] && f[3] > f[1] ? f : [];
-    out.push({ n: String(z.n ?? "").replace(/\D.*$/, "").slice(0, 4), q, o, r, x, page: z.page === 2 ? 2 : 1, fig });
+    const n = num(z.n), page = z.page === 2 ? 2 : 1, near = found[page - 1];
+    let fig: number[] = [];
+    if (near) {
+      const own = near.find((b) => n && b.q.includes(n)), free = near.filter((b) => !b.q.length);
+      if (own) fig = own.at;
+      // a picture that could not be placed is still shown, as the whole page
+      else if (z.pic === true || NEEDS.test(q)) fig = near.length === 1 && free.length === 1 ? free[0].at : [0, 0, 100, 100];
+    }
+    out.push({ n, q, o, r, x, page, fig });
   }
   return out;
 }
