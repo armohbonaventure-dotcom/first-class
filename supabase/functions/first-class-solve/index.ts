@@ -568,6 +568,11 @@ Deno.serve(async (req) => {
   const old = name ? await kept("get", name) : null;
   if (old) return new Response("\n" + old + "\n\u0004", { headers: { ...cors, "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
 
+  // a typed question is matched word for word and sign for sign, so a classmate who asks the very same thing gets the same answer at once
+  const ask = !lessons && !images.length && !past.length && q.length >= 12 ? "ask|" + same(course) + "|" + await hash(q.replace(/\s+/g, " ").trim()) : "";
+  const had = ask && b.fresh !== true ? await kept("get", ask) : null;
+  if (had) return new Response("\n" + had + "\n\u0004", { headers: { ...cors, "access-control-expose-headers": "x-kept", "x-kept": "1", "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" } });
+
   const client = new Anthropic({ apiKey: key || "none" });
   const model = "claude-opus-5-6";
   const slides: Anthropic.Beta.BetaMessageParam[] = [{
@@ -643,6 +648,7 @@ Deno.serve(async (req) => {
             await cfSolve(free, chat, (s) => { clearInterval(beat); said += s; send(s); });
             const w = wrongSum(said);
             if (w) send("\n! Work this line out again on your calculator, because it does not add up: " + w);
+            else if (ask && said.trim().length > 80 && !/^! /m.test(said)) { if (b.fresh === true) await kept("drop", ask); await kept("put", ask, said.trim()); }
           }
           send("\n\u0004");
         } catch (e) {
