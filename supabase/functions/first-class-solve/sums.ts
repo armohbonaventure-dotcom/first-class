@@ -56,6 +56,8 @@ export function wrongSum(text: string): string {
       const n = right.match(/^-?\d+(?:\.\d+)?(?:×10\^(?:\([-+]?\d+\)|\d+))?(?![\d^])/);
       if (!n) continue;
       const last = n[0], unit = right.slice(last.length).trim();
+      // 3x, 2y² and 5(x + 1) are algebra, not the number 3, 2 or 5
+      if (/^(?:[a-cknp-rt-z]|[θαβλπ])(?![a-zA-Z])/.test(unit) || /^\(\s*[a-z]\s*[-+×/^)]/.test(unit)) continue;
       if (/^[-+×/^√]/.test(unit) || /^\.\d/.test(unit) || /^\(\s*[\d-]/.test(unit)) continue;
       const w = calc(last);
       if (w === null) continue;
