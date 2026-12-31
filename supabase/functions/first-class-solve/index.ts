@@ -648,7 +648,7 @@ Deno.serve(async (req) => {
             await cfSolve(free, chat, (s) => { clearInterval(beat); said += s; send(s); });
             const w = wrongSum(said);
             if (w) send("\n! Work this line out again on your calculator, because it does not add up: " + w);
-            else if (ask && said.trim().length > 80 && !/^! /m.test(said)) { if (b.fresh === true) await kept("drop", ask); await kept("put", ask, said.trim()); }
+            else if (ask && said.trim().length > 80 && !said.includes("\n! This answer was too long")) { if (b.fresh === true) await kept("drop", ask); await kept("put", ask, said.trim()); }
           }
           send("\n\u0004");
         } catch (e) {
