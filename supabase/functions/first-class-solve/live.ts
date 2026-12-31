@@ -75,7 +75,8 @@ export async function world(field: string, who: string): Promise<Item[]> {
   const q = WORLD[field], re = WORDS[field];
   if (!q || !re) return [];
   // the index asks for at least five seconds between requests, and is often busy
-  for (let go = 0; go < 4; go++) try {
+  const end = Date.now() + 45_000;
+  for (let go = 0; go < 4 && Date.now() < end; go++) try {
     if (go) await new Promise((r) => setTimeout(r, 7000 + Math.random() * 6000));
     const r = await fetch("https://api.gdeltproject.org/api/v2/doc/doc?" + new URLSearchParams({ query: q + " sourcelang:english", mode: "artlist", maxrecords: "250", timespan: "3d", sort: "datedesc", format: "json" }), { headers: { "user-agent": who }, signal: AbortSignal.timeout(25_000) });
     if (!r.ok) { await r.body?.cancel(); console.log("world news", field, r.status); continue; }
