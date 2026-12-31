@@ -414,6 +414,9 @@ body.wall[data-v=today] #one>button:not(.snap),body.wall[data-v=today] :is(.cr,.
 @media(min-width:700px){#exm fieldset{grid-template-columns:1.2fr 1fr 1.6fr}#exm fieldset label:last-child{grid-column:auto}}
 @media(max-width:399px){#exm fieldset{grid-template-columns:minmax(0,1fr)}}@media(max-width:699px){#exm input[type=date],#exm input[type=time]{padding-inline:8px;font-size:16px}}
 #exms{scroll-margin-top:76px}
+
+/* words in buttons never break in the middle */
+.btns button{flex:1 1 auto;min-width:min-content;max-width:100%}#add{flex:none}.ppr .tr b{flex:1 1 56%;min-width:0}.ppr .tr .mute{flex:0 1 40%;min-width:0;text-align:right}
 </style></head><body>
 <header id="sky" style="--c:#d42a20"><div id="flood"></div><div id="shot" aria-hidden="true"></div><div id="shotv" aria-hidden="true"></div><canvas id="bk" aria-hidden="true"></canvas><div id="veil"></div><div class="in top"><span id="count"></span><button id="vbtn" hidden>Play videos</button><button data-act="wall" id="wbtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4Zm2 2v9l4-4 4 4 2-2 2 2V6Zm9.500 1.500a1.700 1.700 0 1 1 0 3.400 1.700 1.700 0 0 1 0-3.400Z"/></svg>Wallpaper</button><button data-act="focus" id="fbtn">Focus and sounds</button></div>
 <div class="stage" id="stage" tabindex="0" role="slider" aria-label="Course" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"><h1 aria-label="First Class"><span>First </span><span>Class</span></h1><canvas id="gl" aria-hidden="true"></canvas></div>
