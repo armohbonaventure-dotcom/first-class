@@ -75,7 +75,7 @@ export async function world(field: string, who: string): Promise<Item[]> {
   const q = WORLD[field], re = WORDS[field];
   if (!q || !re) return [];
   // the index asks for at least five seconds between requests, and is often busy
-  const end = Date.now() + 45_000;
+  const end = Date.now() + 30_000;
   for (let go = 0; go < 4 && Date.now() < end; go++) try {
     if (go) await new Promise((r) => setTimeout(r, 7000 + Math.random() * 6000));
     const r = await fetch("https://api.gdeltproject.org/api/v2/doc/doc?" + new URLSearchParams({ query: q + " sourcelang:english", mode: "artlist", maxrecords: "250", timespan: "3d", sort: "datedesc", format: "json" }), { headers: { "user-agent": who }, signal: AbortSignal.timeout(25_000) });
@@ -99,13 +99,13 @@ export function pick(json: string, field: string): Item[] {
   }
   return o;
 }
-/** Reads the feeds that have waited longest, a few sites at the same time, and one page of world news. */
+/** Reads the feeds that have waited longest, a few sites at the same time, and world news for two fields, so each field gets it about every two hours. */
 export async function refresh(db: (f: string, a: unknown) => Promise<unknown>, get: (u: string) => Promise<Story[]>, who: string): Promise<string> {
   const due = await db("fc_news_next", { feeds: FEEDS, n: 24 }) as string[], sites = new Map<string, string[]>();
   for (const u of due) { const h = new URL(u).hostname; sites.set(h, [...(sites.get(h) ?? []), u]); }
   let n = 0;
   const add = async (l: Item[]) => { if (l.length) n += Number(await db("fc_news_add", { items: l })) || 0; };
-  const w = WORLDS[Math.floor(Date.now() / 9e5) % WORLDS.length];
-  await Promise.all([...[...sites.values()].map(async (l) => { for (const u of l) await add(sort(u, await get(u))); }), world(w, who).then((l) => { console.log("world news", w, l.length); return add(l); })]);
+  const run = Math.floor(Date.now() / 9e5) * 2, two = [WORLDS[run % WORLDS.length], WORLDS[(run + 1) % WORLDS.length]];
+  await Promise.all([...[...sites.values()].map(async (l) => { for (const u of l) await add(sort(u, await get(u))); }), (async () => { for (const w of two) { const l = await world(w, who); console.log("world news", w, l.length); await add(l); await new Promise((r) => setTimeout(r, 6000)); } })()]);
   return `${due.length} feeds, ${n} stories`;
 }
