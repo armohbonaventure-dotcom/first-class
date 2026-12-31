@@ -5,7 +5,7 @@ export type Src = { k: "wiki" | "pmc" | "arxiv" | "paper"; id: string; t: string
 const UA = { "user-agent": "study-app/1.0", accept: "application/json, application/xml;q=0.9, */*;q=0.8" };
 const get = async (u: string, ms = 9_000) => {
   const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(ms) });
-  if (!r.ok) throw new Error(new URL(u).hostname + " " + r.status);
+  if (!r.ok) throw new Error(new URL(u).hostname + " " + r.status, { cause: r.status });
   return r;
 };
 const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "-", alpha: "α", beta: "β", gamma: "γ", delta: "δ", Delta: "Δ", mu: "µ", micro: "µ", deg: "°", times: "×", plusmn: "±" };
@@ -14,7 +14,7 @@ const ents = (s: string) => s.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, e: string
   const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1);
   return n > 31 && n < 0x110000 ? String.fromCodePoint(n) : " ";
 });
-const bare = (s: unknown) => ents(String(s ?? "").replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
+const bare = (s: unknown) => ents(String(s ?? "").replace(/<[^>]*>/g, "")).replace(/<\/?[a-z][a-z0-9:]*( [^<>]*)?\/?>/gi, "").replace(/\s+/g, " ").trim();
 const https = (u: unknown) => typeof u === "string" && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}\//i.test(u) && u.length < 500 ? u : "";
 
 const SKIP = new Set("the and for with from into its their that this how what why are was were introduction basic basics principles general study methods method using use theory applied advanced".split(" "));
@@ -88,7 +88,7 @@ export async function whole(k: unknown, id: unknown): Promise<string> {
     return String(r.query?.pages?.[0]?.extract ?? "").replace(/\n=+ (See also|References|Notes|Citations|Further reading|External links|Bibliography|Sources) =+[\s\S]*$/, "").replace(/^=+ (.*?) =+$/gm, "$1").replace(/\{\\displaystyle[^\n]*/g, "").replace(/\n[\s\n]*\n/g, "\n\n").trim().slice(0, 200_000);
   }
   if (k === "pmc" && typeof id === "string" && /^PMC\d{4,9}$/.test(id)) {
-    const x = await (await get(`https://www.ebi.ac.uk/europepmc/webservices/rest/${id}/fullTextXML`, 15_000)).text();
+    const x = await get(`https://www.ebi.ac.uk/europepmc/webservices/rest/${id}/fullTextXML`, 15_000).then((r) => r.text()).catch((e) => { if (e?.cause === 404) return ""; throw e; });
     return x.length > 6_000_000 ? "" : jats(x).slice(0, 200_000);
   }
   return "";

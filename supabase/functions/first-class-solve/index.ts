@@ -579,7 +579,7 @@ Deno.serve(async (req) => {
   // free reading for a topic. It uses no AI, so it is outside the daily AI questions and has its own limit
   if (b.mode === "find" || b.mode === "whole") {
     if (!/^[\w-]{16,80}$/.test(device)) return out(400, { error: "bad" });
-    const about = text(b.topic, 100).replace(/\s+/g, " "), key = b.mode === "find" ? "find|" + same(course) + "|" + same(about) : "";
+    const about = text(b.topic, 100).replace(/\s+/g, " "), key = b.mode === "find" ? "find2|" + same(course) + "|" + same(about) : "";
     if (b.mode === "find" && same(about).length < 3) return out(400, { error: "bad" });
     try {
       const had = key ? await kept("get", key) : null;
