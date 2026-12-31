@@ -1,43 +1,41 @@
-// One good story a day for each field of study.
+// Reading feeds, and one good story a day for each field of study.
 // Phys.org and Medical Xpress let other sites show their headlines free, unchanged, with a credit and a link.
 // The Conversation shares its work under Creative Commons, with a credit and a link. Its full articles open inside the app, unchanged, with the
 // writers' names and its view counter. No pictures are taken from either.
 // Phys.org asks automatic readers not to use its search feeds, so only the ordinary subject feeds are here.
-const P = (x: string) => `https://phys.org/rss-feed/${x}/`, M = (x: string) => `https://medicalxpress.com/rss-feed/${x}/`;
-const C = (x: string) => `https://theconversation.com/topics/${x}/articles.atom`, A = (x: string) => `https://theconversation.com/africa/${x}/articles.atom`;
-/** field: what it is, its feeds, and words that show a headline belongs to it (used when the free AI is not available) */
-export const FIELDS: Record<string, [string, string[], RegExp]> = {
-  chem: ["Chemical Engineering", [P("chemistry-news/synthesis-catalysis"), P("chemistry-news/materials-science"), C("industrial-chemicals-57311")], /cataly|chemical|reactor|plastic|polymer|fuel|hydrogen|carbon|industr|process|membrane|batter/i],
-  petro: ["Petroleum and Petrochemical Engineering", [C("petroleum-3240"), C("oil-and-gas-6272"), C("energy-662"), C("petrochemicals-7555"), P("chemistry-news/synthesis-catalysis")], /oil|gas|petro|refiner|plastic|polymer|fuel|hydrocarbon|methane|ethylene|cataly/i],
-  civil: ["Civil Engineering", [C("civil-engineering-18947"), C("infrastructure-848"), C("construction-2700")], /bridge|road|concrete|cement|dam\b|flood|build|rail|water|infrastructure|steel|construct/i],
-  elec: ["Electrical and Electronic Engineering", [C("electricity-132"), C("electrical-grid-17808"), C("solar-power-296"), C("energy-662"), P("physics-news/materials")], /electric|grid|power|solar|batter|chip|semiconductor|energy|circuit|transistor/i],
-  mech: ["Mechanical and Aerospace Engineering", [C("engineering-824"), C("manufacturing-1301"), C("aviation-560"), P("chemistry-news/materials-science")], /engine|manufactur|aircraft|flight|vehicle|car\b|robot|metal|alloy|steel|print|machine|turbine/i],
-  mine: ["Mining and Geological Engineering", [C("mining-293"), C("rare-earth-metals-75575"), P("earth-news/earth-sciences")], /min(e|ing|eral)|gold|lithium|cobalt|copper|rock|quake|volcan|geolog|earth/i],
-  comp: ["Computing", [C("artificial-intelligence-ai-90"), C("technology-3440")], /\bAI\b|comput|data|software|cyber|algorithm|robot|digital|chip|internet/i],
-  arch: ["Building and Planning", [C("architecture-507"), C("urban-planning-1404"), C("construction-2700")], /build|hous|cit(y|ies)|architect|urban|design|concrete|construct/i],
-  agri: ["Agriculture", [P("science-news/agriculture"), A("environment")], /farm|crop|soil|plant|seed|livestock|food|harvest|rice|maize|cocoa/i],
-  nurs: ["Nursing", [C("nursing-819"), C("nurses-6864"), M("hospital-medicine-news")], /nurs|midwi|hospital|patient|care/i],
-  heal: ["Health Sciences", [M("medications-news"), M("infectious-diseases-news"), C("pharmaceuticals-639")], /drug|medicine|vaccin|treatment|disease|malaria|patient|health/i],
-  biol: ["Biological Sciences", [P("biology-news/cell-molecular"), P("biology-news/microbiology"), C("biology-521"), C("microbes-5025")], /cell|gene|protein|bacteri|virus|enzyme|DNA|microb/i],
-  math: ["Mathematics and Statistics", [P("science-news/mathematics"), C("mathematics-98"), C("statistics-1430")], /math|statistic|equation|number|geometr|model|proof|probab/i],
-  busi: ["Business", [A("business"), C("accounting-2876"), C("banking-1481"), C("manufacturing-1301")], /business|bank|account|audit|market|compan|financ|trade|tax/i],
-  econ: ["Economics", [A("business"), P("social-sciences-news/economics-business")], /econom|price|trade|growth|inflation|debt|jobs|market|tax|income/i],
-  law: ["Law", [C("law-78"), C("courts-5462")], /law|court|legal|judge|right|constitution|justice/i],
-  engl: ["English and Literature", [C("african-literature-10727"), P("science-news/language-culture")], /book|novel|poet|language|word|writ|liter|story|read/i],
-  arts: ["Arts and Design", [A("arts")], /art|music|film|design|paint|dance|museum|fashion|theatre/i],
-  educ: ["Education", [A("education"), P("social-sciences-news/education")], /school|teach|student|learn|universit|educat/i],
-  psyc: ["Psychology", [C("psychology-28"), C("mental-health-343"), M("psychiatry-news")], /mental|brain|mind|behavio|emotion|memory|psych|think/i],
-  soci: ["Social Sciences", [P("social-sciences-news/sociology"), A("politics")], /soci|communit|people|famil|cultur|migra|inequal/i],
-  poli: ["Political Science", [A("politics"), P("social-sciences-news/political-science")], /politic|election|govern|democra|policy|state|vote/i],
-  hist: ["History", [P("science-news/history-philosophy"), A("arts")], /histor|ancient|centur|archaeolog|empire|kingdom/i],
-  phys: ["Physics", [P("physics-news/physics"), C("physics-154"), C("space-51")], /physic|quantum|light|laser|space|star|particle|planet/i],
-  chmy: ["Chemistry", [P("chemistry-news"), C("chemistry-730")], /chemi|molecul|cataly|reaction|compound|synthes/i],
-  all: ["university study", [A("technology"), P("editorials")], /./],
+/** field: what it is, and words that show a headline belongs to it. The feeds are in live.ts */
+export const FIELDS: Record<string, [string, RegExp]> = {
+  chem: ["Chemical Engineering", /cataly|chemical|reactor|plastic|polymer|fuel|hydrogen|carbon|industr|process|membrane|batter/i],
+  petro: ["Petroleum and Petrochemical Engineering", /oil|gas|petro|refiner|plastic|polymer|fuel|hydrocarbon|methane|ethylene|cataly/i],
+  civil: ["Civil Engineering", /bridge|road|concrete|cement|dam\b|flood|build|rail|water|infrastructure|steel|construct/i],
+  elec: ["Electrical and Electronic Engineering", /electric|grid|power|solar|batter|chip|semiconductor|energy|circuit|transistor/i],
+  mech: ["Mechanical and Aerospace Engineering", /engine|manufactur|aircraft|flight|vehicle|car\b|robot|metal|alloy|steel|print|machine|turbine/i],
+  mine: ["Mining and Geological Engineering", /min(e|ing|eral)|gold|lithium|cobalt|copper|rock|quake|volcan|geolog|earth/i],
+  comp: ["Computing", /\bAI\b|comput|data|software|cyber|algorithm|robot|digital|chip|internet/i],
+  arch: ["Building and Planning", /build|hous|cit(y|ies)|architect|urban|design|concrete|construct/i],
+  agri: ["Agriculture", /farm|crop|soil|plant|seed|livestock|food|harvest|rice|maize|cocoa/i],
+  nurs: ["Nursing", /nurs|midwi|hospital|patient|care/i],
+  heal: ["Health Sciences", /drug|medicine|vaccin|treatment|disease|malaria|patient|health/i],
+  biol: ["Biological Sciences", /cell|gene|protein|bacteri|virus|enzyme|DNA|microb/i],
+  math: ["Mathematics and Statistics", /math|statistic|equation|number|geometr|model|proof|probab/i],
+  busi: ["Business", /business|bank|account|audit|market|compan|financ|trade|tax/i],
+  econ: ["Economics", /econom|price|trade|growth|inflation|debt|jobs|market|tax|income/i],
+  law: ["Law", /law|court|legal|judge|right|constitution|justice/i],
+  engl: ["English and Literature", /book|novel|poet|language|word|writ|liter|story|read/i],
+  arts: ["Arts and Design", /art|music|film|design|paint|dance|museum|fashion|theatre/i],
+  educ: ["Education", /school|teach|student|learn|universit|educat/i],
+  psyc: ["Psychology", /mental|brain|mind|behavio|emotion|memory|psych|think/i],
+  soci: ["Social Sciences", /soci|communit|people|famil|cultur|migra|inequal/i],
+  poli: ["Political Science", /politic|election|govern|democra|policy|state|vote/i],
+  hist: ["History", /histor|ancient|centur|archaeolog|empire|kingdom/i],
+  phys: ["Physics", /physic|quantum|light|laser|space|star|particle|planet/i],
+  chmy: ["Chemistry", /chemi|molecul|cataly|reaction|compound|synthes/i],
+  all: ["university study", /./],
 };
 /** left out when the AI cannot choose */
-const SAD = /murder|kill|dead|death|die[sd]?\b|\bwar\b|rape|abus|attack|terror|trump|election|suicid|shoot/i;
-export type Story = { t: string; u: string; s: string; d: string; x?: string; by?: string; b?: string };
-const HOSTS: Record<string, string> = { "phys.org": "Phys.org", "medicalxpress.com": "Medical Xpress", "theconversation.com": "The Conversation" };
+export const SAD = /murder|\bkill(s|ed|ing)?\b|\bdead\b|death|\bdie[sd]?\b|\bwar\b|\brap(e|ed|ist)\b|abus|\battack|terror|trump|suicid|shoot|porn|\bsex/i;
+export type Story = { t: string; u: string; s: string; d: string; at?: string; x?: string; by?: string; b?: string };
+const HOSTS: Record<string, string> = { "phys.org": "Phys.org", "techxplore.com": "Tech Xplore", "eia.gov": "Today in Energy, EIA", "medicalxpress.com": "Medical Xpress", "theconversation.com": "The Conversation" };
 const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const once = (s: string) => s.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(amp|lt|gt|quot|apos|nbsp));/gi, (_, d, h, n) => n ? NAMED[n.toLowerCase()] : String.fromCodePoint(Math.min(0x10ffff, d ? +d : parseInt(h, 16))));
 const words = (s: string) => once(once(s.replace(/^\s*<!\[CDATA\[|\]\]>\s*$/g, "")).replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
@@ -56,7 +54,7 @@ export function read(xml: string): Story[] {
     let h = "";
     try { const l = new URL(u); if (l.protocol === "https:") h = HOSTS[l.hostname.replace(/^www\./, "")] ?? ""; } catch { /* not a link */ }
     const t = tag("title"), x = tag("description") || tag("summary");
-    if (h && t && t.length <= 220 && u.length <= 400 && !isNaN(+at) && +at < Date.now() + 864e5) o.push({ t, u, s: h, d: at.toISOString().slice(0, 10), ...(x && x.length <= 700 ? { x } : {}), ...(h === "The Conversation" ? full(i) : {}) });
+    if (h && t && t.length <= 220 && u.length <= 400 && !isNaN(+at) && +at < Date.now() + 864e5) o.push({ t, u, s: h, d: at.toISOString().slice(0, 10), at: at.toISOString(), ...(x && x.length <= 700 ? { x } : {}), ...(h === "The Conversation" ? full(i) : {}) });
   }
   return o;
 }
@@ -64,25 +62,20 @@ const PICK = `You choose one news story for university students in Ghana to read
 Choose the one story that is really about that field and that helps a student see what is new in it: a discovery, a project, a new method, a change in the industry, or work in Africa. Each headline has its date. When several fit, take the newest one that fits well.
 Do not choose crime, deaths, party politics, gossip, adverts, or stories about another field. A story that only touches the field from far away does not fit.
 Reply with the number only. Reply 0 if none fits.`;
-/** ask: sends one question to the free AI. seen: links shown in the last month. */
-export async function best(field: string, seen: string[], get: (u: string) => Promise<Story[]>, ask: ((sys: string, q: string) => Promise<string>) | null): Promise<Story | null> {
-  const [name, feeds, re] = FIELDS[field], old = new Set(seen), all: Story[] = [];
-  for (const f of feeds) { for (const s of (await get(f)).slice(0, 12)) if (!old.has(s.u)) { old.add(s.u); all.push(s); } }
+/** The story of the day, from the newest live stories. ask: sends one question to the free AI. seen: links shown in the last month. */
+export async function best(field: string, seen: string[], live: Story[], ask: ((sys: string, q: string) => Promise<string>) | null): Promise<Story | null> {
+  const [name, re] = FIELDS[field], old = new Set(seen), all = live.filter((s) => !old.has(s.u));
   const days = (n: number) => all.filter((s) => Date.now() - Date.parse(s.d) < n * 864e5);
-  let l = days(10); if (l.length < 4) l = days(45); if (!l.length) l = days(200);
-  // stories that open in full inside the app come first, from the last two weeks when there are enough
-  const inside = (n: number) => days(n).filter((s) => s.b), near = inside(14), far = inside(45);
-  if (near.length >= 3) l = near; else if (far.length >= 3) l = far;
-  l = l.sort((a, b) => b.d.localeCompare(a.d)).slice(0, 14);
-  if (!l.length) return null;
-  if (ask) {
+  let l = days(3); if (l.length < 4) l = days(8); if (l.length < 4) l = all;
+  l = l.slice(0, 14);
+  const own = l.find((s) => re.test(s.t)) ?? l[0] ?? null;
+  if (ask && l.length > 1) {
     try {
       const n = Number(/\d+/.exec(await ask(PICK, `Field: ${name}\n` + l.map((s, i) => `${i + 1}. [${s.d}] ${s.t}`).join("\n")))?.[0] ?? NaN);
       if (l[n - 1]) return l[n - 1];
-      if (n === 0) return null;
     } catch (e) { console.error("news pick", field, String(e)); }
   }
-  return l.find((s) => re.test(s.t) && !SAD.test(s.t)) ?? null;
+  return own;
 }
 /** Reads feeds slowly. A site that says no is left alone until the next run. */
 export function reader(who: string) {

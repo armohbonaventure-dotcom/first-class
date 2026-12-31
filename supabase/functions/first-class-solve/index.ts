@@ -3,7 +3,8 @@
 // It runs on Cloudflare's free daily allowance. If a Claude key is ever added, Claude is used instead.
 import { wrongSum } from "./sums.ts";
 import { soonest, TOPICS } from "./topics.ts";
-import { best, FIELDS, reader } from "./news.ts";
+import { best, FIELDS, reader, type Story } from "./news.ts";
+import { refresh } from "./live.ts";
 import { driveLink, readDrive } from "./drive.ts";
 import { type Box, boxes, type Left, leftOut, tidyWith } from "./paper.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
@@ -472,19 +473,23 @@ async function ahead(c: Cf): Promise<string> {
     return (await kept("put", name, l) ? "made: " : "not kept: ") + name;
   } catch (e) { return "stopped: " + (e instanceof Told ? e.message : String(e)); }
 }
-/** Chooses the news for two fields that have none yet today. It runs with the reminders, mostly between 1 and 5 in the morning. Later runs only fill gaps. */
+/** Reads the live news, then chooses the story of the day for a few fields that have none yet. Later runs only fill gaps. */
 async function news(): Promise<string> {
+  const who = `FirstClassStudyApp/1.0 (+${SITE}/first-class/)`;
+  console.log("live news:", await refresh(db, reader(who), who).catch((e) => String(e)));
+  if (new Date().getUTCHours() < 1) return "later";
   const need: { field: string; seen: string[] }[] = await db("fc_news_need", { fields: Object.keys(FIELDS) });
   if (!need.length) return "all done";
-  const c = await getLink(), get = reader(`FirstClassStudyApp/1.0 (+${SITE}/first-class/)`), did: string[] = [];
+  const c = await getLink(), did: string[] = [];
   // after 2 in the afternoon the free AI is left for students, and simple word matching chooses
   const ask = c && new Date().getUTCHours() < 14 && (async (sys: string, q: string) => {
     const r = await (await cf(c, "chat", JSON.stringify({ reasoning_effort: "low", max_completion_tokens: 500, messages: [{ role: "system", content: sys }, { role: "user", content: q }] }), AbortSignal.timeout(25_000))).json();
     return String(r.choices?.[0]?.message?.content ?? "");
   });
   for (const { field, seen } of need) {
-    const s = await best(field, seen, get, ask || null);
-    if (s) { const { b, ...v } = s; await db("fc_news_put", { field, v, body: b ?? null }); }
+    const l: (Story & { id: string; f: boolean })[] = (await db("fc_news_live", { field })).l;
+    const s = await best(field, seen, l, ask || null) as (Story & { id: string; f: boolean }) | null;
+    if (s) { const { id, f, at: _, ...v } = s; await db("fc_news_put", { field, v, body: f ? await db("fc_news_story", { story: id }) : null }); }
     did.push(field + (s ? "" : " none"));
   }
   return did.join(", ");
@@ -497,7 +502,7 @@ async function night(req: Request): Promise<Response> {
     const h = new Date().getUTCHours();
     // the news comes after the reply, so it can never hold up a reminder
     // @ts-ignore EdgeRuntime belongs to Supabase
-    if (h >= 1 && h < 22) EdgeRuntime.waitUntil(news().then((x) => console.log("news:", x)).catch((e) => console.error("news", String(e))));
+    EdgeRuntime.waitUntil(news().then((x) => console.log("news:", x)).catch((e) => console.error("news", String(e))));
     return out(200, await remind(await db("fc_push_due", { h })));
   }
   if (job === "news") return out(200, { news: await news() });
