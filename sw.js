@@ -1,5 +1,5 @@
 // Keeps First Class working without internet.
-const V='fc-2b65ca48',A=["./", "index.html", "lessons.js", "welcome.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "onest-latin-ext.woff2", "onest-latin.woff2", "look/alg-t.webp", "look/ele-t.webp", "look/org-t.webp", "look/ino-t.webp", "look/par-t.webp", "look/ai-t.webp", "look/com-t.webp", "look/td-t.webp", "look/own-t.webp", "look/hall-t.webp", "look/ready-t.webp", "look/done-t.webp", "look/hall-w.webp", "look/page-w.webp"];
+const V='fc-7456052c',A=["./", "index.html", "lessons.js", "welcome.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "onest-latin-ext.woff2", "onest-latin.woff2", "look/alg-t.webp", "look/ele-t.webp", "look/org-t.webp", "look/ino-t.webp", "look/par-t.webp", "look/ai-t.webp", "look/com-t.webp", "look/td-t.webp", "look/own-t.webp", "look/hall-t.webp", "look/ready-t.webp", "look/done-t.webp", "look/hall-w.webp", "look/page-w.webp"];
 // 'reload' skips the browser's own short-term copy, so an old page is never saved as the new one
 addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(A.filter(u=>!/^look/.test(u)).map(u=>new Request(u,{cache:'reload'}))).then(()=>Promise.all(A.filter(u=>/^look/.test(u)).map(u=>c.add(u).catch(()=>{}))))).then(()=>skipWaiting())));
 addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('fc-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
@@ -8,7 +8,7 @@ addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.ur
  const home=[new URL('./',registration.scope).pathname,new URL('index.html',registration.scope).pathname].includes(new URL(r.url).pathname);
  if(r.mode==='navigate')e.respondWith(/\/welcome\.html$/.test(new URL(r.url).pathname)?caches.match('welcome.html').then(m=>m||fetch(r)):home?caches.match('index.html').then(m=>m||fetch(r)):fetch(r));
  // the larger pictures are saved the first time they are seen
- else e.respondWith(caches.match(r).then(m=>m||fetch(r).then(n=>{if(n.ok&&/\/(look|wel|pdf)\//.test(r.url)){const k=n.clone();caches.open(V).then(c=>c.put(r,k))}return n})))});
+ else e.respondWith(caches.match(r).then(m=>m||fetch(r).then(n=>{if(n.ok&&/\/(look|wel|pdf|ocr)\//.test(r.url)){const k=n.clone();caches.open(/\/(ocr|pdf)\//.test(r.url)?'keep-1':V).then(c=>c.put(r,k))}return n})))});
 // the daily reminder. The message is made here, from a list that stays on the phone
 addEventListener('push',e=>e.waitUntil((async()=>{let n=0;
  // a study time or a class from the student's own plan comes first
