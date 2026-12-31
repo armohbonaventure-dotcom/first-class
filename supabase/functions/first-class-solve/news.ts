@@ -89,7 +89,7 @@ export function reader(who: string) {
     last.set(h, Date.now());
     let l: Story[] = [];
     try {
-      const r = await fetch(u, { headers: { "user-agent": who, accept: "application/rss+xml, application/atom+xml, application/xml" }, signal: AbortSignal.timeout(12_000) });
+      const r = await fetch(u, { headers: { "user-agent": who, accept: "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8" }, signal: AbortSignal.timeout(12_000) });
       if (r.ok) l = read((await r.text()).slice(0, 2_000_000));
       else { await r.body?.cancel(); console.error("news feed", h, r.status); if (r.status === 429 || r.status === 403) no.add(h); }
     } catch (e) { console.error("news feed", h, String(e)); }
