@@ -6,6 +6,7 @@ import { soonest, TOPICS } from "./topics.ts";
 import { best, FIELDS, reader, type Story } from "./news.ts";
 import { refresh } from "./live.ts";
 import { driveLink, readDrive } from "./drive.ts";
+import { find, type Src, whole } from "./find.ts";
 import { type Box, boxes, type Left, leftOut, tidyWith } from "./paper.ts";
 import Anthropic from "npm:@anthropic-ai/sdk@1.25.0";
 
@@ -30,6 +31,7 @@ const out = (status: number, body: unknown) =>
 const MINE = `You are the tutor inside First Class, a study app for university students in Ghana. A student asks a question about their own lecture slides. You get the parts of the slides that match best, each with a number.
 
 How to answer:
+- Parts marked "Extra reading" are articles the student added, not the lecturer's slides. Put what the slides say first. When a point comes only from extra reading, say so in a few words, and leave out detail that is far above the level of the question.
 - Use only what the numbered parts say. Do not add facts, values, formulas or examples from anywhere else.
 - After each point, put the number of the part it came from in square brackets, like [2]. Use a separate bracket for each part, like [2][5]. Never write a number that was not given.
 - If the parts do not answer the question, start with this line and nothing before it: ! Your slides do not answer this.
@@ -572,6 +574,28 @@ Deno.serve(async (req) => {
     } catch (e) {
       if (typeof e !== "string") console.error("drive", String(e));
       return out(e === "busy" ? 503 : e === "big" ? 413 : 404, { error: typeof e === "string" ? e : "busy" });
+    }
+  }
+  // free reading for a topic. It uses no AI, so it is outside the daily AI questions and has its own limit
+  if (b.mode === "find" || b.mode === "whole") {
+    if (!/^[\w-]{16,80}$/.test(device)) return out(400, { error: "bad" });
+    const about = text(b.topic, 100).replace(/\s+/g, " "), key = b.mode === "find" ? "find|" + same(course) + "|" + same(about) : "";
+    if (b.mode === "find" && same(about).length < 3) return out(400, { error: "bad" });
+    try {
+      const had = key ? await kept("get", key) : null;
+      if (had) try {
+        const o = JSON.parse(had) as { at: number; l: Src[] };
+        if (Date.now() - o.at < 45 * 864e5) return out(200, { l: o.l });
+        await kept("drop", key);
+      } catch { await kept("drop", key); }
+      if (await db("fc_drive_take", { device: await hash("d" + device) }) !== true) return out(429, { error: "you" });
+      if (!key) return out(200, { t: await whole(b.k, b.id) });
+      const f = await find(about, course);
+      if (f.ok) await kept("put", key, JSON.stringify({ at: Date.now(), l: f.l }));
+      return out(200, { l: f.l });
+    } catch (e) {
+      console.error("find", String(e));
+      return out(503, { error: "busy" });
     }
   }
   const topic = b.mode === "topic" ? text(b.topic, 120).replace(/\s+/g, " ") : "";
