@@ -2389,7 +2389,7 @@ function tlO(m){let d=$('tell');if(!d){d=document.createElement('dialog');d.id='
 Object.assign(XA,{tell:d=>tlO(d.m),tlx:()=>$('tell').close(),tlm:d=>{tlM=d.m;tlMake()},tlpic:async()=>{try{await navigator.share({files:[tlF]})}catch(e){if(e?.name!=='AbortError')say('That did not open. Hold the picture to save it')}},tllink:async()=>{if(navigator.share)try{return await navigator.share({title:'First Class',text:TLT,url:TLU})}catch(e){if(e?.name==='AbortError')return}try{await navigator.clipboard.writeText(TLT+' '+TLU);say('Link copied. Paste it in WhatsApp')}catch{say('Copy this: '+TLU)}}});
 {const p=$('fbp');p&&p.insertAdjacentHTML('beforeend',' <button data-act="tell" data-m="a">Tell a friend</button>')}
 /* a brand new student's first steps on Home. Each one ticks itself off, and the card goes away when all are done or the student hides it */
-const stpOn=()=>!needMe()&&!window.claude&&ls('fc-st')==='1',stpS=()=>{const own=smTop().length,les=AI||!!nTc();return[
+const stpOn=()=>!needMe()&&!window.claude&&ls('fc-st')==='1',stpS=()=>{const own=smTop().length,les=AI||CK.some(c=>CK0.includes(c));return[
  ['Add your topics',CK.some(c=>topics(c).length),own?'Common topics for your courses, in one tap.':'From your outline or your slides.',own?'data-act="stptop"':'data-act="ttou"',own?'Add the common topics':'Add my topics'],
  [les?'Open your first lesson':'Open your first topic',ls('fc-st2')==='1'||CK.flatMap(topics).some(t=>lst(t.id).n>0),les?'Start with one topic. It takes a few minutes.':'Add a question from your slides or a past paper.','data-act="fsles"',les?'Open a lesson':'Open a topic'],
  ['Answer 3 questions',all('d-').reduce((a,d)=>a+(d.n||0),0)>2,'From memory. This is what makes it stay.','data-act="go" data-v="practice"','Practise'],
